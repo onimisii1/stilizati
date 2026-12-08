@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { EntryGrid } from "@/components/EntryCard";
+import { FilterBar } from "@/components/FilterBar";
+import { queryEntries, readFilters, tagsFor, withUrls } from "@/lib/entries";
+import { getUser } from "@/lib/supabase/server";
+
+export const metadata = { title: "Vault" };
+
+export default async function VaultPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { supabase, user } = await getUser();
+  const filters = readFilters(await searchParams);
+  const [entries, tags, { data: collections }] = await Promise.all([
+    queryEntries(supabase, user!.id, filters),
+    tagsFor(supabase, user!.id),
+    supabase.from("collections").select("id, title").eq("user_id", user!.id).order("title"),
+  ]);
+  const views = await withUrls(supabase, entries);
+  const filtered = Object.values(filters).some(Boolean);
+
+  return (
+    <main>
+      <div className="flex items-end justify-between pt-6 pb-5">
+        <div>
+          <p className="eyebrow">Your vault</p>
+          <h1 className="font-serif text-5xl tracking-tight">Everything</h1>
+        </div>
+        <p className="eyebrow">
+          {views.length} {views.length === 1 ? "entry" : "entries"}
+        </p>
+      </div>
+      <FilterBar
+        tags={tags}
+        collections={(collections ?? []).map((c) => ({ value: c.id, label: c.title }))}
+        showVisibility
+      />
+      <div className="mt-8">
+        <EntryGrid
+          entries={views}
+          hrefFor={(e) => `/vault/entries/${e.id}`}
+          showVisibility
+          empty={
+            filtered ? (
+              "No entries match these filters."
+            ) : (
+              <div>
+                <p className="font-serif text-3xl text-ink">Your vault is empty.</p>
+                <p className="mt-2">
+                  <Link href="/vault/new" className="underline underline-offset-4">
+                    Add your first piece
+                  </Link>{" "}
+                  — an image, a sketch, a note or a link.
+                </p>
+              </div>
+            )
+          }
+        />
+      </div>
+    </main>
+  );
+}

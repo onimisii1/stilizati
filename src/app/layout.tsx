@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import "./globals.css";
+
+const sans = Inter_Tight({ variable: "--font-sans-face", subsets: ["latin"] });
+const serif = Instrument_Serif({ variable: "--font-serif-face", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"], weight: ["400"] });
+
+export const metadata: Metadata = {
+  title: { default: "Stilizati", template: "%s — Stilizati" },
+  description: "A quiet place to keep and show your creative work.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable} antialiased`}>
+      <body className="min-h-screen">{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CollectionList } from "@/components/CollectionList";
+import { EntryGrid } from "@/components/EntryCard";
+import { FilterBar } from "@/components/FilterBar";
+import { collectionCards } from "@/lib/collections";
+import { queryEntries, readFilters, tagsFor, withUrls } from "@/lib/entries";
+import { loadPublicProfile } from "@/lib/profiles";
+
+type Props = {
+  params: Promise<{ username: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { username } = await params;
+  const { profile } = await loadPublicProfile(username);
+  return { title: profile.display_name ?? profile.username, description: profile.bio ?? undefined };
+}
+
+export default async function PublicProfilePage({ params, searchParams }: Props) {
+  const { username } = await params;
+  const { supabase, profile } = await loadPublicProfile(username);
+  const sp = await searchParams;
+  const filters = readFilters(sp);
+  const view = sp.view === "collections" ? "collections" : "work";
+
+  const [entries, tags, collections] = await Promise.all([
+    view === "work" ? queryEntries(supabase, profile.id, filters, { publicOnly: true }) : Promise.resolve([]),
+    tagsFor(supabase, profile.id, true),
+    collectionCards(supabase, profile.id, { publicOnly: true }),
+  ]);
+  const views = await withUrls(supabase, entries);
+
+  return (
+    <main>
+      <section className="grid gap-6 border-b border-line pt-10 pb-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div>
+          <h1 className="font-serif text-6xl leading-none tracking-tight md:text-7xl">{profile.display_name ?? profile.username}</h1>
+          <p className="eyebrow mt-3">@{profile.username}</p>
+        </div>
+        <div className="self-end text-sm">
+          {profile.bio && <p className="leading-relaxed whitespace-pre-wrap">{profile.bio}</p>}
+          {profile.website && (
+            <a href={profile.website} target="_blank" rel="noreferrer nofollow" className="eyebrow link-quiet mt-3 inline-block">
+              {profile.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")} ↗
+            </a>
+          )}
+        </div>
+      </section>
+
+      <nav className="flex gap-6 pt-5 pb-1 text-sm">
+        <Link href={`/${profile.username}`} className={view === "work" ? "text-ink" : "link-quiet"}>
+          Work
+        </Link>
+        <Link href={`/${profile.username}?view=collections`} className={view === "collections" ? "text-ink" : "link-quiet"}>
+          Collections <span className="text-faint">{collections.length}</span>
+        </Link>
+      </nav>
+
+      {view === "work" ? (
+        <>
+          <FilterBar tags={tags} />
+          <div className="mt-8">
+            <EntryGrid entries={views} hrefFor={(e) => `/${profile.username}/entries/${e.id}`} empty="No public work yet." />
+          </div>
+        </>
+      ) : (
+        <div className="mt-8">
+          {collections.length ? (
+            <CollectionList collections={collections} hrefFor={(id) => `/${profile.username}/collections/${id}`} />
+          ) : (
+            <p className="py-24 text-center text-muted">No public collections yet.</p>
+          )}
+        </div>
+      )}
+    </main>
+  );
+}
