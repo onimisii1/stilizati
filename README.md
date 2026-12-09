@@ -7,9 +7,6 @@ profile at `/username`. Everything else stays yours.
 
 ![The vault: a masonry grid of work with search and filters](docs/screenshots/04-vault-grid.jpg)
 
-> The screenshots below were taken before the dark gothic restyle; layouts are
-> the same, colours and type are now dark with a blackletter wordmark.
-
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
 - [Tech stack](#tech-stack)
