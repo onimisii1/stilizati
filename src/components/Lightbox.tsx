@@ -180,9 +180,18 @@ function Media({ entry }: { entry: EntryView }) {
         key={entry.id}
         src={src}
         alt={entry.title ?? ""}
-        className="max-h-full max-w-full border border-line bg-surface object-contain"
-        // The grid thumbnail is already cached: show it stretched until the large copy lands.
-        style={entry.thumbUrl ? { backgroundImage: `url("${entry.thumbUrl}")`, backgroundSize: "100% 100%", aspectRatio: entry.width && entry.height ? `${entry.width} / ${entry.height}` : undefined } : undefined}
+        className="max-h-full max-w-full object-contain"
+        // Reserve the picture's space from the start (an image still loading would otherwise collapse to nothing),
+        // and paint the already-cached grid thumbnail in it until the large copy lands.
+        style={{
+          height: "100%",
+          width: "auto",
+          aspectRatio: entry.width && entry.height ? `${entry.width} / ${entry.height}` : undefined,
+          backgroundImage: entry.thumbUrl ? `url("${entry.thumbUrl}")` : undefined,
+          backgroundSize: "contain",
+          backgroundRepeat: "no-repeat",
+          backgroundPosition: "center",
+        }}
       />
     );
   }

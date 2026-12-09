@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 const W = 1600;
 const H = 1200;
 const SIZES = [2, 6, 18];
-const INKS = ["#1b1b19", "#74716a", "#9b2c1f", "#2f4a6b"];
+const INKS = ["#1b1b19", "#74716a", "#8f2a2a", "#2f4a6b"];
+/** The drawing surface: bone paper, so sketches read like ink on a page against the dark site. */
+const SKETCH_PAPER = "#ece6d8";
 
 /** Minimal pressure-aware sketch pad. The parent reads the drawing from `canvasRef`. */
 export function SketchPad({ canvasRef, onDirty }: { canvasRef: React.RefObject<HTMLCanvasElement | null>; onDirty?: () => void }) {
@@ -18,7 +20,7 @@ export function SketchPad({ canvasRef, onDirty }: { canvasRef: React.RefObject<H
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = SKETCH_PAPER;
     ctx.fillRect(0, 0, W, H);
   }, [canvasRef]);
 
@@ -46,7 +48,7 @@ export function SketchPad({ canvasRef, onDirty }: { canvasRef: React.RefObject<H
     const pressure = e.pointerType === "pen" ? Math.max(0.15, e.pressure) : 0.6;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = erase ? "#ffffff" : ink;
+    ctx.strokeStyle = erase ? SKETCH_PAPER : ink;
     ctx.lineWidth = (erase ? size * 2.5 : size) * pressure * 2;
     ctx.beginPath();
     ctx.moveTo(last.current.x, last.current.y);
@@ -69,7 +71,7 @@ export function SketchPad({ canvasRef, onDirty }: { canvasRef: React.RefObject<H
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     history.current.push(ctx.getImageData(0, 0, W, H));
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = SKETCH_PAPER;
     ctx.fillRect(0, 0, W, H);
   }
 
@@ -83,7 +85,7 @@ export function SketchPad({ canvasRef, onDirty }: { canvasRef: React.RefObject<H
         onPointerMove={move}
         onPointerUp={up}
         onPointerCancel={up}
-        className="block aspect-[4/3] w-full cursor-crosshair touch-none border border-line bg-white"
+        className="block aspect-[4/3] w-full cursor-crosshair touch-none border border-line bg-[#ece6d8]"
       />
       <div className="flex flex-wrap items-center gap-4 text-sm">
         <div className="flex items-center gap-1">

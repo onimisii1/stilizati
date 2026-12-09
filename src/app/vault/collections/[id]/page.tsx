@@ -86,7 +86,7 @@ export default async function VaultCollectionPage({
                     return (
                       <div key={e.id} className="group/item relative">
                         <EntryCard entry={e} href={`/vault/entries/${e.id}`} showVisibility />
-                        {isCover && <span className="eyebrow absolute top-2 left-2 bg-ink px-1.5 py-0.5 text-[10px] text-paper">Cover</span>}
+                        {isCover && <span className="eyebrow absolute top-2 left-2 bg-accent px-1.5 py-0.5 text-[10px] text-ink">Cover</span>}
                         <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100">
                           <form action={setCollectionCover.bind(null, id, isCover ? null : e.id)}>
                             <button className="eyebrow bg-paper/90 px-1.5 py-0.5 text-[10px] hover:text-ink">

@@ -27,11 +27,11 @@ export function VisibilityToggle({
       <span
         aria-hidden
         className={`relative mt-0.5 inline-block h-5 w-9 shrink-0 rounded-full border transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 ${
-          on ? "border-ink bg-ink" : "border-line-strong bg-surface"
+          on ? "border-accent bg-accent" : "border-line-strong bg-surface"
         }`}
       >
         <span
-          className={`absolute top-0.5 h-3.5 w-3.5 rounded-full transition-all ${on ? "left-[18px] bg-paper" : "left-0.5 bg-line-strong"}`}
+          className={`absolute top-0.5 h-3.5 w-3.5 rounded-full transition-all ${on ? "left-[18px] bg-ink" : "left-0.5 bg-line-strong"}`}
         />
       </span>
       <span>

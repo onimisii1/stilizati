@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
-/* Quiet, neutral palette: the work supplies the colour. */
+/* Dark gothic editorial: near-black walls, bone text, one oxblood accent.
+   The work supplies the rest of the colour. */
 :root {
-  --paper: #f7f6f2;
-  --surface: #ffffff;
-  --ink: #1b1b19;
-  --muted: #74716a;
-  --faint: #a9a59c;
-  --line: #e2dfd7;
-  --line-strong: #cbc7bd;
-  --accent: #1b1b19;
-  --danger: #9b2c1f;
+  --paper: #0e0d0c;
+  --surface: #171513;
+  --ink: #e8e2d4;
+  --muted: #9a9183;
+  --faint: #625b52;
+  --line: #2a2622;
+  --line-strong: #453d35;
+  --accent: #8f2a2a;
+  --danger: #d4675f;
 }
 
 @theme inline {
@@ -22,14 +23,16 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-danger: var(--danger);
+  --color-accent: var(--accent);
   --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
+  --font-blackletter: var(--font-blackletter-face), var(--font-serif-face), serif;
 }
 
 html {
-  /* The palette is light-only; tell the browser so built-in controls (scrollbars, date pickers) match. */
-  color-scheme: light;
+  /* The palette is dark-only; tell the browser so built-in controls (scrollbars, date pickers) match. */
+  color-scheme: dark;
   background: var(--paper);
   color: var(--ink);
 }
@@ -40,8 +43,8 @@ body {
 }
 
 ::selection {
-  background: #1b1b19;
-  color: #f7f6f2;
+  background: var(--accent);
+  color: var(--ink);
 }
 
 /* Component classes sit in the components layer so Tailwind utilities can override them. */
@@ -78,9 +81,9 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--paper);
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--ink);
     padding: 0.5rem 0.95rem;
     font-size: 0.875rem;
     border-radius: 2px;

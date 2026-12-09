@@ -1,11 +1,14 @@
 # Stilizati
 
-**A quiet archive for creative work.** Every user gets a private **vault** for
+**A dark, quiet archive for creative work.** Every user gets a private **vault** for
 images, sketches, notes and links, sorted into **collections** and **tags**,
 searchable and filterable. Flip anything to **public** and it appears on your
 profile at `/username`. Everything else stays yours.
 
 ![The vault: a masonry grid of work with search and filters](docs/screenshots/04-vault-grid.jpg)
+
+> The screenshots below were taken before the dark gothic restyle; layouts are
+> the same, colours and type are now dark with a blackletter wordmark.
 
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
@@ -172,7 +175,7 @@ and is shown through "View original".
 | **Supabase Postgres** | Profiles, entries, collections, tags, privacy rules | Row-level security makes the database refuse private data |
 | **Supabase Storage** | Image files in a private bucket | Same privacy rules; signed, short-lived URLs |
 | **sharp** | Thumbnail, display copy and blur for every image | Fast; works on Supabase's free plan (no image transforms) |
-| **Tailwind CSS 4** | Design system in `src/app/globals.css` | Paper/ink palette, hairline borders, Instrument Serif + Inter Tight |
+| **Tailwind CSS 4** | Design system in `src/app/globals.css` | Dark gothic editorial: near-black walls, bone text, one oxblood accent, Cormorant Garamond headings, a blackletter wordmark (UnifrakturMaguntia), Inter Tight for reading |
 | **heic-to** | iPhone HEIC → JPEG in the browser | Loaded only when a HEIC file is picked |
 
 Laravel + React was the alternative. It would have meant building auth, file
@@ -271,7 +274,6 @@ made from their email and can change it in Settings.
 | `npm run lint` · `npm run typecheck` | ESLint · TypeScript |
 | `npm run db:migrate` | Apply new files in `supabase/migrations/` |
 | `npm run test:privacy` | 42 end-to-end privacy checks against the real database |
-| `node scripts/make-icons.mjs` | Regenerate the app icons |
 
 ---
 
@@ -296,7 +298,7 @@ src/
   lib/                     Supabase clients, queries, sharp pipeline, link previews,
                            trash purge, share metadata
 supabase/migrations/       schema, RLS, storage bucket + policies
-scripts/                   migrate, test-privacy, make-icons
+scripts/                   migrate, test-privacy
 docs/screenshots/          the screenshots in this README
 CLAUDE.md                  rules for AI coding sessions on this repo
 ```

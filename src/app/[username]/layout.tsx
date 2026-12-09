@@ -15,7 +15,7 @@ export default async function ProfileLayout({
   return (
     <div className="mx-auto max-w-[1800px] px-5 pb-24 md:px-8">
       {isOwner && !profile.is_public && (
-        <div className="eyebrow -mx-5 mb-2 bg-ink px-5 py-2 text-paper md:-mx-8 md:px-8">
+        <div className="eyebrow -mx-5 mb-2 bg-accent px-5 py-2 text-ink md:-mx-8 md:px-8">
           Preview — your profile is private, so only you can see this page.{" "}
           <Link href="/vault/settings" className="underline underline-offset-4">
             Make it public

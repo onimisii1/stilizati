@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     if (blob) {
       const jpeg = await sharp(Buffer.from(await blob.arrayBuffer()))
         .resize({ width: 1200, height: 1200, fit: "inside", withoutEnlargement: true })
-        .flatten({ background: "#f7f6f2" })
+        .flatten({ background: "#0e0d0c" })
         .jpeg({ quality: 82, mozjpeg: true })
         .toBuffer();
       return new Response(new Uint8Array(jpeg), { headers: { ...headers, "Content-Type": "image/jpeg" } });
@@ -50,22 +50,24 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f7f6f2",
-          color: "#1b1b19",
+          background: "#0e0d0c",
+          color: "#e8e2d4",
           padding: "72px 80px",
           fontFamily: "serif",
         }}
       >
-        <div style={{ fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: "#74716a" }}>
+        <div style={{ fontSize: 22, letterSpacing: 3, textTransform: "uppercase", color: "#9a9183" }}>
           {entry.kind === "link" ? "Link" : "Note"}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: title.length > 60 ? 56 : 76, lineHeight: 1.05 }}>{title.slice(0, 140)}</div>
-          {sub && <div style={{ marginTop: 24, fontSize: 30, color: "#74716a", lineHeight: 1.3 }}>{sub}</div>}
+          {sub && <div style={{ marginTop: 24, fontSize: 30, color: "#9a9183", lineHeight: 1.3 }}>{sub}</div>}
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#74716a" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 26, color: "#9a9183" }}>
           <span>{owner ? (owner.display_name ?? `@${owner.username}`) : ""}</span>
-          <span style={{ color: "#1b1b19" }}>Stilizati.</span>
+          <span style={{ color: "#e8e2d4" }}>
+            Stilizati<span style={{ color: "#b23a3a" }}>.</span>
+          </span>
         </div>
       </div>
     ),

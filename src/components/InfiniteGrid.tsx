@@ -197,7 +197,7 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
             const isSel = selected.has(e.id);
             return (
               <div key={e.id} className="group/tile relative" onClickCapture={(ev) => onTileClickCapture(ev, i)}>
-                <div className={isSel ? "outline-2 outline-offset-2 outline-ink" : ""}>
+                <div className={isSel ? "outline-2 outline-offset-2 outline-accent" : ""}>
                   <EntryCard entry={e} href={`${hrefBase}${e.id}`} showVisibility={showVisibility} />
                 </div>
                 {owner && (
@@ -210,7 +210,7 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
                       pick(i, ev.shiftKey);
                     }}
                     className={`absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center border text-xs transition-opacity ${
-                      isSel ? "border-ink bg-ink text-paper opacity-100" : "border-line-strong bg-paper/90 text-transparent"
+                      isSel ? "border-accent bg-accent text-ink opacity-100" : "border-line-strong bg-paper/90 text-transparent"
                     } ${selecting ? "opacity-100" : "opacity-0 group-hover/tile:opacity-100 focus:opacity-100"}`}
                   >
                     ✓
@@ -367,7 +367,7 @@ function SelectionBar({
         <button
           type="button"
           onClick={() => run({ type: "delete" }, "Deleted {n}")}
-          className="text-[#f0b4aa] hover:underline"
+          className="font-medium text-accent hover:underline"
         >
           Delete
         </button>

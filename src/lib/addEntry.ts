@@ -1,5 +1,5 @@
 // Client-side helpers for adding entries; shared by the entry form and paste-to-add.
-import { createEntry, processEntryImage } from "@/app/actions/entries";
+import { createEntry, deleteEntry, processEntryImage } from "@/app/actions/entries";
 import { toUploadable } from "@/lib/clientImages";
 import { createClient } from "@/lib/supabase/client";
 import { BUCKET_NAME } from "@/lib/upload";
@@ -27,7 +27,13 @@ export async function addImageEntry(file: Blob, fields: FormData, kind: "image" 
   fd.set("mime", blob.type);
   const res = await createEntry(fd);
   if (!res.ok || !res.uploadPath) throw new Error(res.ok ? "Couldn't prepare the upload." : res.error);
-  await uploadAndProcess(res.id, res.uploadPath, blob, false);
+  try {
+    await uploadAndProcess(res.id, res.uploadPath, blob, false);
+  } catch (err) {
+    // Don't leave a half-made entry stuck on "Processing…": bin it (best effort; the trash purge finishes the job).
+    await deleteEntry(res.id).catch(() => {});
+    throw err;
+  }
   return res.id;
 }
 
