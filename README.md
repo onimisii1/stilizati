@@ -69,7 +69,7 @@ You need Node 20+ and a Supabase project (the free tier is fine).
    ```bash
    npm run test:privacy
    ```
-   This creates two throwaway users, checks 28 rules as owner, other user
+   This creates two throwaway users, checks 33 rules as owner, other user
    and logged-out visitor, then deletes the users and their files.
 
 > **Windows:** run commands from a path whose letter case matches the folder
@@ -104,14 +104,38 @@ src/
 supabase/migrations/        schema, RLS, storage bucket + policies
 scripts/migrate.mjs         applies migrations via DATABASE_URL
 scripts/test-privacy.mjs    end-to-end RLS/Storage checks against your project
+CLAUDE.md                   notes for AI coding sessions working on this repo
 ```
 
-## Notes and limits (MVP)
+## Features at a glance
 
-- Grids show up to 300 entries per view. Pagination is a next step.
-- The search box matches substrings in title, note, link, medium, process notes
-  and tags (trigram-indexed).
-- You can't replace an entry's image. Delete the entry and add it again.
-- HEIC photos aren't accepted. Export them as JPEG first.
-- Derivatives drop EXIF metadata (GPS etc.). The original file is kept
-  unchanged and shown through "View original".
+- **Accounts:** email + password, optional Google, password reset by email,
+  self-service account deletion (removes every file too).
+- **Entries:** images (drop up to 30 at once; iPhone HEIC converted in the
+  browser), notes, links (title, description and preview image fetched from
+  the page), and sketches drawn in the app. Images can be replaced later.
+- **Organising:** collections with a chosen cover and drag-to-arrange order,
+  tags, search, and filters.
+- **Grids:** masonry, 48 entries at a time with more loading as you scroll.
+
+## Running it for real
+
+- **Email:** Supabase's built-in sender is for testing only (a few emails an
+  hour, no test domains). Set up custom SMTP (e.g. Resend) before launch, or
+  sign-up confirmations and password resets won't arrive reliably.
+- **Supabase free plan:** a project that sees no activity for 7 days is paused.
+  Open the dashboard to restore it, or move to a paid plan once people rely on
+  the site.
+- **Leaked-password protection** (Authentication → Policies) blocks passwords
+  known from data breaches. Supabase offers it on the Pro plan; turn it on when
+  you upgrade.
+
+## Notes and limits
+
+- Search matches substrings in title, note, link, medium, process notes and
+  tags (trigram-indexed).
+- Link previews are fetched after the entry saves, so the image appears a few
+  seconds later. The fetcher only reaches public http(s) addresses.
+- Thumbnails and display copies drop EXIF metadata (GPS etc.). The original
+  file is kept unchanged and shown through "View original".
+- Animated GIFs are stored as uploaded; their thumbnails are still frames.

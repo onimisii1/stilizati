@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { Wordmark } from "@/components/Wordmark";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ account?: string }> }) {
+  const { account } = await searchParams;
   const { user } = await getUser();
   if (user) redirect("/vault");
 
@@ -21,6 +22,9 @@ export default async function Home() {
         </nav>
       </header>
 
+      {account === "deleted" && (
+        <p className="mt-8 border border-line bg-surface px-4 py-3 text-sm">Your account and everything in it has been deleted.</p>
+      )}
       <section className="flex flex-1 flex-col justify-center py-24">
         <p className="eyebrow mb-6">An archive for makers</p>
         <h1 className="max-w-4xl font-serif text-6xl leading-[0.95] tracking-tight md:text-8xl">

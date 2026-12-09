@@ -175,6 +175,20 @@ try {
   r = await alice.c.from("profiles").update({ username: "settings" }).eq("id", alice.id);
   check("reserved username rejected by DB", !!r.error);
 
+  // --- covers, ordering, account deletion (migration 0002)
+  const { data: bcol2 } = await bob.c.from("collections").insert({ user_id: bob.id, title: "Bob's" }).select("id").single();
+  r = await bob.c.from("collections").update({ cover_entry_id: pubId }).eq("id", bcol2.id);
+  check("bob cannot use alice's entry as his cover", !!r.error);
+  await bob.c.from("collections").delete().eq("id", bcol2.id);
+  r = await alice.c.from("collections").update({ cover_entry_id: pubId }).eq("id", col.id);
+  check("alice can set her own cover", !r.error, r.error?.message);
+  r = await bob.c.from("collection_entries").update({ position: 99 }).eq("collection_id", col.id).select();
+  check("bob cannot reorder alice's collection", (r.data?.length ?? 0) === 0);
+  r = await alice.c.from("collection_entries").update({ position: 1 }).eq("collection_id", col.id).eq("entry_id", pubId).select();
+  check("alice can reorder her collection", r.data?.length === 1, r.error?.message);
+  r = await anon.rpc("delete_my_account");
+  check("anon cannot call delete_my_account", !!r.error);
+
   console.log(`
   ${pass} passed, ${fail} failed`);
 } finally {

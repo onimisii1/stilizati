@@ -46,10 +46,23 @@ function CardBody({ entry }: { entry: EntryView }) {
   }
   if (entry.kind === "link") {
     return (
-      <div className="p-4">
-        <p className="eyebrow mb-6">↗ {hostOf(entry.url)}</p>
-        <p className="font-serif text-xl leading-snug">{entry.title ?? entry.url}</p>
-        {entry.body && <p className="mt-2 line-clamp-3 text-sm text-muted">{entry.body}</p>}
+      <div>
+        {entry.thumbUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={entry.thumbUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="block h-auto w-full border-b border-line"
+            style={entry.width && entry.height ? { aspectRatio: `${entry.width} / ${entry.height}` } : undefined}
+          />
+        )}
+        <div className="p-4">
+          <p className={`eyebrow ${entry.thumbUrl ? "mb-2" : "mb-6"}`}>↗ {hostOf(entry.url)}</p>
+          <p className="font-serif text-xl leading-snug">{entry.title ?? entry.url}</p>
+          {entry.body && <p className="mt-2 line-clamp-3 text-sm text-muted">{entry.body}</p>}
+        </div>
       </div>
     );
   }

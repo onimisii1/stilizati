@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CollectionList } from "@/components/CollectionList";
-import { EntryGrid } from "@/components/EntryCard";
 import { FilterBar } from "@/components/FilterBar";
+import { InfiniteGrid } from "@/components/InfiniteGrid";
 import { collectionCards } from "@/lib/collections";
 import { queryEntries, readFilters, tagsFor, withUrls } from "@/lib/entries";
 import { loadPublicProfile } from "@/lib/profiles";
@@ -25,12 +25,12 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
   const filters = readFilters(sp);
   const view = sp.view === "collections" ? "collections" : "work";
 
-  const [entries, tags, collections] = await Promise.all([
-    view === "work" ? queryEntries(supabase, profile.id, filters, { publicOnly: true }) : Promise.resolve([]),
+  const [page, tags, collections] = await Promise.all([
+    view === "work" ? queryEntries(supabase, profile.id, filters, { publicOnly: true }) : Promise.resolve({ entries: [], hasMore: false }),
     tagsFor(supabase, profile.id, true),
     collectionCards(supabase, profile.id, { publicOnly: true }),
   ]);
-  const views = await withUrls(supabase, entries);
+  const views = await withUrls(supabase, page.entries);
 
   return (
     <main>
@@ -62,7 +62,15 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         <>
           <FilterBar tags={tags} />
           <div className="mt-8">
-            <EntryGrid entries={views} hrefFor={(e) => `/${profile.username}/entries/${e.id}`} empty="No public work yet." />
+            <InfiniteGrid
+              key={JSON.stringify(filters)}
+              initial={views}
+              initialHasMore={page.hasMore}
+              scope={{ ownerId: profile.id, publicOnly: true }}
+              filters={filters}
+              hrefBase={`/${profile.username}/entries/`}
+              empty="No public work yet."
+            />
           </div>
         </>
       ) : (

@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PublicCollectionPage(props: Props) {
   const { supabase, profile, collection } = await load(props);
-  const entries = await queryEntries(supabase, profile.id, { collection: collection.id }, { publicOnly: true });
+  const { entries } = await queryEntries(supabase, profile.id, { collection: collection.id }, { publicOnly: true, limit: 500 });
   const views = await withUrls(supabase, entries);
 
   return (

@@ -16,7 +16,7 @@ export function EntryDetail({
   if (entry.made_on)
     meta.push(["Date", new Date(entry.made_on + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })]);
   if (entry.medium) meta.push(["Medium / tools", entry.medium]);
-  if (entry.width && entry.height) meta.push(["Dimensions", `${entry.width} × ${entry.height} px`]);
+  if ((entry.kind === "image" || entry.kind === "sketch") && entry.width && entry.height) meta.push(["Dimensions", `${entry.width} × ${entry.height} px`]);
 
   return (
     <article className="grid gap-10 pt-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -87,6 +87,12 @@ function Media({ entry }: { entry: EntryView }) {
   if (entry.kind === "link") {
     return (
       <div className="border border-line bg-surface p-8 md:p-12">
+        {entry.displayUrl && (
+          <a href={entry.url!} target="_blank" rel="noreferrer nofollow" className="mb-8 block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={entry.displayUrl} alt="" className="block h-auto max-h-[60vh] w-full border border-line object-contain" />
+          </a>
+        )}
         <a href={entry.url!} target="_blank" rel="noreferrer nofollow" className="group block">
           <p className="eyebrow">↗ {hostOf(entry.url)}</p>
           <p className="mt-6 font-serif text-4xl break-words group-hover:underline md:text-5xl">{entry.title ?? entry.url}</p>

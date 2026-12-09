@@ -7,13 +7,20 @@ type Row = {
   title: string;
   description: string | null;
   is_public: boolean;
-  collection_entries: { added_at: string; entries: { is_public: boolean; thumb_path: string | null } | null }[];
+  cover_entry_id: string | null;
+  collection_entries: {
+    entry_id: string;
+    added_at: string;
+    position: number | null;
+    entries: { is_public: boolean; thumb_path: string | null } | null;
+  }[];
 };
 
 /**
  * Collections with entry counts and cover thumbnails. Entries come through
  * RLS, so for visitors only public entries are counted or shown; `publicOnly`
- * applies the same rule when the owner previews their profile.
+ * applies the same rule when the owner previews their profile. A private
+ * cover is skipped the same way, so it can't leak onto a public card.
  */
 export async function collectionCards(
   supabase: SupabaseClient,
@@ -22,7 +29,7 @@ export async function collectionCards(
 ): Promise<CollectionCard[]> {
   let query = supabase
     .from("collections")
-    .select("id, title, description, is_public, collection_entries(added_at, entries(is_public, thumb_path))")
+    .select("id, title, description, is_public, cover_entry_id, collection_entries(entry_id, added_at, position, entries(is_public, thumb_path))")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
   if (opts.publicOnly) query = query.eq("is_public", true);
@@ -33,7 +40,11 @@ export async function collectionCards(
   const cards = rows.map((c) => {
     const items = c.collection_entries
       .filter((ce) => ce.entries && (!opts.publicOnly || ce.entries.is_public))
-      .sort((a, b) => b.added_at.localeCompare(a.added_at));
+      // Same order as the collection page: manual position first, then newest.
+      .sort((a, b) => (a.position ?? Infinity) - (b.position ?? Infinity) || b.added_at.localeCompare(a.added_at));
+    // A chosen cover leads, if this viewer can see it.
+    const coverAt = items.findIndex((i) => i.entry_id === c.cover_entry_id);
+    if (coverAt > 0) items.unshift(...items.splice(coverAt, 1));
     return {
       id: c.id,
       title: c.title,

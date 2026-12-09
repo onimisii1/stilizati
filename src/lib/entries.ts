@@ -34,36 +34,52 @@ export function isUuid(v: string | undefined): v is string {
   return !!v && UUID.test(v);
 }
 
+export const PAGE_SIZE = 48;
+
+export type EntryPage = { entries: Entry[]; hasMore: boolean };
+
 /**
- * Query entries for one owner with the vault/profile filters applied.
+ * One page of an owner's entries with the vault/profile filters applied.
  * `publicOnly` is used by the public profile, so the owner sees exactly what
  * visitors see; RLS enforces the same rule for everyone else regardless.
+ * Filtered to a collection, entries come in the collection's own order.
  */
 export async function queryEntries(
   supabase: SupabaseClient,
   userId: string,
   filters: EntryFilters,
-  opts: { publicOnly?: boolean; limit?: number } = {},
-): Promise<Entry[]> {
+  opts: { publicOnly?: boolean; offset?: number; limit?: number } = {},
+): Promise<EntryPage> {
+  const offset = Math.max(0, opts.offset ?? 0);
+  const limit = Math.min(opts.limit ?? PAGE_SIZE, 500);
   const inCollection = isUuid(filters.collection);
-  let query = supabase
-    .from("entries")
-    .select(inCollection ? "*, collection_entries!inner(collection_id)" : "*")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(opts.limit ?? 300);
+  const col = (name: string) => (inCollection ? `entries.${name}` : name);
 
-  if (opts.publicOnly) query = query.eq("is_public", true);
-  if (inCollection) query = query.eq("collection_entries.collection_id", filters.collection!);
-  if (filters.q) query = query.ilike("search_text", `%${escapeLike(filters.q.toLowerCase())}%`);
-  if (filters.tag) query = query.contains("tags", [filters.tag.toLowerCase()]);
-  if (filters.kind && KINDS.includes(filters.kind as EntryKind)) query = query.eq("kind", filters.kind);
-  if (!opts.publicOnly && filters.visibility === "public") query = query.eq("is_public", true);
-  if (!opts.publicOnly && filters.visibility === "private") query = query.eq("is_public", false);
+  // PostgREST builders are typed per table; this one is shared by two shapes.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let query: any = inCollection
+    ? supabase
+        .from("collection_entries")
+        .select("position, added_at, entries!inner(*)")
+        .eq("collection_id", filters.collection!)
+        .order("position", { ascending: true, nullsFirst: false })
+        .order("added_at", { ascending: false })
+    : supabase.from("entries").select("*").order("created_at", { ascending: false });
 
-  const { data, error } = await query;
+  query = query.eq(col("user_id"), userId);
+  if (opts.publicOnly) query = query.eq(col("is_public"), true);
+  if (filters.q) query = query.ilike(col("search_text"), `%${escapeLike(filters.q.toLowerCase())}%`);
+  if (filters.tag) query = query.contains(col("tags"), [filters.tag.toLowerCase()]);
+  if (filters.kind && KINDS.includes(filters.kind as EntryKind)) query = query.eq(col("kind"), filters.kind);
+  if (!opts.publicOnly && filters.visibility === "public") query = query.eq(col("is_public"), true);
+  if (!opts.publicOnly && filters.visibility === "private") query = query.eq(col("is_public"), false);
+
+  // One extra row tells us whether there's another page.
+  const { data, error } = await query.range(offset, offset + limit);
   if (error) throw new Error(error.message);
-  return (data ?? []) as unknown as Entry[];
+  const rows = (data ?? []) as unknown[];
+  const entries = (inCollection ? (rows as { entries: Entry }[]).map((r) => r.entries) : rows) as Entry[];
+  return { entries: entries.slice(0, limit), hasMore: entries.length > limit };
 }
 
 function escapeLike(s: string) {

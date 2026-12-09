@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { EntryGrid } from "@/components/EntryCard";
 import { FilterBar } from "@/components/FilterBar";
+import { InfiniteGrid } from "@/components/InfiniteGrid";
 import { queryEntries, readFilters, tagsFor, withUrls } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 
@@ -8,13 +8,15 @@ export const metadata = { title: "Vault" };
 
 export default async function VaultPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { supabase, user } = await getUser();
-  const filters = readFilters(await searchParams);
-  const [entries, tags, { data: collections }] = await Promise.all([
+  const sp = await searchParams;
+  const filters = readFilters(sp);
+  const [page, tags, { data: collections }, { count }] = await Promise.all([
     queryEntries(supabase, user!.id, filters),
     tagsFor(supabase, user!.id),
     supabase.from("collections").select("id, title").eq("user_id", user!.id).order("title"),
+    supabase.from("entries").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
   ]);
-  const views = await withUrls(supabase, entries);
+  const views = await withUrls(supabase, page.entries);
   const filtered = Object.values(filters).some(Boolean);
 
   return (
@@ -25,18 +27,23 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
           <h1 className="font-serif text-5xl tracking-tight">Everything</h1>
         </div>
         <p className="eyebrow">
-          {views.length} {views.length === 1 ? "entry" : "entries"}
+          {count ?? 0} {count === 1 ? "entry" : "entries"}
         </p>
       </div>
+      {sp.notice === "password-changed" && <p className="mb-4 text-sm text-muted">Your password has been changed.</p>}
       <FilterBar
         tags={tags}
         collections={(collections ?? []).map((c) => ({ value: c.id, label: c.title }))}
         showVisibility
       />
       <div className="mt-8">
-        <EntryGrid
-          entries={views}
-          hrefFor={(e) => `/vault/entries/${e.id}`}
+        <InfiniteGrid
+          key={JSON.stringify(filters)}
+          initial={views}
+          initialHasMore={page.hasMore}
+          scope={{ ownerId: user!.id, publicOnly: false }}
+          filters={filters}
+          hrefBase="/vault/entries/"
           showVisibility
           empty={
             filtered ? (

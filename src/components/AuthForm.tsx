@@ -54,7 +54,16 @@ export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "signu
         <Field label="Email">
           <input name="email" type="email" required autoComplete="email" className="field" />
         </Field>
-        <Field label="Password">
+        <Field
+          label="Password"
+          hint={
+            mode === "login" ? (
+              <Link href="/forgot-password" className="underline-offset-4 hover:underline">
+                Forgot it?
+              </Link>
+            ) : undefined
+          }
+        >
           <input
             name="password"
             type="password"
