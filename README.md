@@ -88,6 +88,21 @@ You need Node 20+ and a Supabase project (the free tier is fine).
 Google users get a username derived from their email. They can change it in
 Settings.
 
+Notes from setting it up:
+
+- No custom domain is needed. Google sends people back to Supabase
+  (`https://<ref>.supabase.co/auth/v1/callback`), and Supabase then sends them
+  to the app. In Supabase → Authentication → URL Configuration, the redirect
+  list must allow the app's pages (for local work: `http://localhost:3000/**`;
+  add the production URL the same way).
+- A new Google app is in **Testing**: only the test users listed under Google
+  Auth Platform → Audience can sign in (up to 100). Publishing it for everyone
+  needs a public home page and privacy-policy link on the Branding page, so it
+  has to wait until the site is deployed. Asking only for name and email
+  means Google doesn't need to verify the app.
+- The current project lives under the Google account stilizatihq@gmail.com
+  (project ID `stilizati`, OAuth client "Stilizati web").
+
 ## Project layout
 
 ```
