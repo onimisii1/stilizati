@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ENTRY_KINDS } from "@/lib/types";
+import { Dropdown } from "./Dropdown";
 
 type Option = { value: string; label: string };
 
@@ -110,19 +111,5 @@ function Select({
   onChange: (v: string) => void;
   options: readonly Option[];
 }) {
-  return (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={`field w-auto cursor-pointer py-1.5 text-sm ${value ? "border-ink" : ""}`}
-    >
-      <option value="">{label}: all</option>
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
-  );
+  return <Dropdown label={label} value={value} onChange={onChange} options={options} />;
 }

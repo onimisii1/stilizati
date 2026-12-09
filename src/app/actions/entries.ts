@@ -300,3 +300,27 @@ export async function deleteEntry(id: string): Promise<{ ok: boolean; error?: st
   revalidatePath("/vault", "layout");
   return { ok: true };
 }
+
+/** Save one field from the entry page's in-place editors (title or tags). */
+export async function updateEntryField(
+  id: string,
+  field: { title: string } | { tags: string },
+): Promise<{ ok: boolean; error?: string; value?: string | string[] | null }> {
+  const { supabase, user } = await getUser();
+  if (!user) return { ok: false, error: "You are signed out." };
+  if (!isUuid(id)) return { ok: false, error: "Bad entry id." };
+  const patch =
+    "title" in field
+      ? { title: String(field.title).trim().slice(0, 200) || null }
+      : { tags: parseTags(String(field.tags)) };
+  const { data, error } = await supabase
+    .from("entries")
+    .update(patch)
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .select("title, tags")
+    .single();
+  if (error || !data) return { ok: false, error: error?.message ?? "Entry not found." };
+  revalidatePath("/vault", "layout");
+  return { ok: true, value: "title" in field ? data.title : data.tags };
+}

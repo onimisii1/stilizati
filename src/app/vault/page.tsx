@@ -32,6 +32,13 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
         </p>
       </div>
       {sp.notice === "password-changed" && <p className="mb-4 text-sm text-muted">Your password has been changed.</p>}
+      {sp.notice === "shared" && (
+        <p className="mb-4 text-sm text-muted">
+          Added {Number(sp.added) || 0} from your share sheet, kept private.
+          {Number(sp.skipped) > 0 && ` ${Number(sp.skipped)} couldn't be added (only JPEG, PNG, WebP, GIF, AVIF and TIFF up to 30 MB).`}
+        </p>
+      )}
+      {sp.notice === "share-failed" && <p className="mb-4 text-sm text-danger">That share couldn&apos;t be read. Try again, or paste it instead.</p>}
       <FilterBar
         tags={tags}
         collections={(collections ?? []).map((c) => ({ value: c.id, label: c.title }))}

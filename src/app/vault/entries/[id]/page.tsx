@@ -4,6 +4,7 @@ import { processEntryImage } from "@/app/actions/entries";
 import { DeleteEntryButton } from "@/components/DeleteEntryButton";
 import { EntryDetail } from "@/components/EntryDetail";
 import { EntryForm } from "@/components/EntryForm";
+import { InlineTags, InlineTitle } from "@/components/InlineEdit";
 import { VisibilitySwitch } from "@/components/VisibilitySwitch";
 import { entryLabel, isUuid, tagsFor, withUrls } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
@@ -51,7 +52,7 @@ export default async function VaultEntryPage({
     );
   }
 
-  const [view] = await withUrls(supabase, [entry], { display: true, original: true });
+  const [[view], allTags] = await Promise.all([withUrls(supabase, [entry], { display: true, original: true }), tagsFor(supabase, user!.id)]);
   const boards = (collections ?? []).filter((c) => inCollections.includes(c.id));
 
   return (
@@ -62,6 +63,8 @@ export default async function VaultEntryPage({
       <EntryDetail
         entry={view}
         tagHref={(t) => `/vault?tag=${encodeURIComponent(t)}`}
+        titleSlot={<InlineTitle key={`t-${entry.updated_at}`} entryId={entry.id} title={entry.title} fallback={entryLabel(entry)} />}
+        tagsSlot={<InlineTags key={`g-${entry.updated_at}`} entryId={entry.id} tags={entry.tags} suggestions={allTags} tagHref="/vault?tag=" />}
         aside={
           <div className="space-y-6 border-t border-line pt-6">
             {boards.length > 0 && (

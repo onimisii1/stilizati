@@ -146,6 +146,14 @@ CLAUDE.md                   notes for AI coding sessions working on this repo
 - **Keyboard:** N new entry, / search, E edit, ← → and Esc in the lightbox,
   ? for the full list.
 - **Tag suggestions** from your existing tags as you type.
+- **Quick edits:** hover a tile to flip it public/private; on an entry page,
+  click the title to rename it or "Edit tags" to change tags, with no form.
+- **Installable:** a web app manifest and icons let people add Stilizati to a
+  phone home screen or install it on desktop. Once installed on Android or
+  desktop Chrome, it shows up in the Share sheet: shared photos, links and
+  text arrive in the vault as private entries (`src/app/share/route.ts`).
+  Shared files pass through the server, so host limits apply (4.5 MB per
+  request on Vercel). Regenerate icons with `node scripts/make-icons.mjs`.
 - **Blur placeholders:** tiles show a blurred preview until the thumbnail loads.
 - **Share previews:** public profiles, collections and entries have Open Graph
   and Twitter card tags; `/og/<entryId>` serves the artwork (or a typographic

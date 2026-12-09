@@ -7,6 +7,7 @@ import { bulkEntries, restoreEntries, type BulkOp } from "@/app/actions/bulk";
 import type { EntryFilters } from "@/lib/entries";
 import { listen, type PendingEntry } from "@/lib/pendingEntries";
 import type { EntryView } from "@/lib/types";
+import { Dropdown } from "./Dropdown";
 import { EntryCard } from "./EntryCard";
 import { LightboxScope } from "./Lightbox";
 import { TagInput } from "./TagInput";
@@ -124,6 +125,20 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
     pick(index, e.shiftKey);
   }
 
+  /** Flip one tile's visibility: instantly on screen, rolled back if the save fails. */
+  async function toggleVisibility(entry: EntryView) {
+    const next = !entry.is_public;
+    setEntries((prev) => prev.map((x) => (x.id === entry.id ? { ...x, is_public: next } : x)));
+    const res = await bulkEntries([entry.id], { type: "visibility", isPublic: next }).catch(() => ({ ok: false, error: "Couldn't reach the server." }));
+    if (!res.ok) {
+      setEntries((prev) => prev.map((x) => (x.id === entry.id ? { ...x, is_public: !next } : x)));
+      toast(res.error ?? "Couldn't change visibility.", { tone: "error" });
+      return;
+    }
+    toast(next ? "Now public" : "Now private");
+    router.refresh();
+  }
+
   /** Apply a bulk action, updating the grid first and rolling back if the server says no. */
   async function run(op: BulkOp, label: string) {
     const ids = [...selected];
@@ -136,7 +151,7 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
     }
     setSelected(new Set());
 
-    const res = await bulkEntries(ids, op);
+    const res = await bulkEntries(ids, op).catch(() => ({ ok: false, error: "Couldn't reach the server.", count: 0 }));
     if (!res.ok) {
       setEntries(before);
       setSelected(new Set(ids));
@@ -199,6 +214,20 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
                     } ${selecting ? "opacity-100" : "opacity-0 group-hover/tile:opacity-100 focus:opacity-100"}`}
                   >
                     ✓
+                  </button>
+                )}
+                {owner && !selecting && (
+                  <button
+                    type="button"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      toggleVisibility(e);
+                    }}
+                    title={e.is_public ? "Public: click to make private" : "Private: click to make public"}
+                    aria-label={e.is_public ? `Make “${e.title ?? "entry"}” private` : `Make “${e.title ?? "entry"}” public`}
+                    className="eyebrow absolute top-2 right-2 z-10 border border-line-strong bg-paper/90 px-1.5 py-0.5 text-[10px] opacity-0 transition-opacity group-hover/tile:opacity-100 hover:border-ink hover:text-ink focus:opacity-100"
+                  >
+                    {e.is_public ? "Public" : "Private"}
                   </button>
                 )}
               </div>
@@ -293,22 +322,18 @@ function SelectionBar({
           Make private
         </button>
         {collections.length > 0 && (
-          <select
-            aria-label="Add to collection"
+          <Dropdown
+            label="Add to collection"
+            placeholder="Add to collection…"
             value=""
-            onChange={(e) => {
-              const c = collections.find((x) => x.id === e.target.value);
+            tone="dark"
+            dropUp
+            options={collections.map((c) => ({ value: c.id, label: c.title }))}
+            onChange={(id) => {
+              const c = collections.find((x) => x.id === id);
               if (c) run({ type: "addToCollection", collectionId: c.id }, `Added {n} to “${c.title}”`);
             }}
-            className="cursor-pointer border border-paper/30 bg-ink px-1.5 py-0.5 text-paper"
-          >
-            <option value="">Add to collection…</option>
-            {collections.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title}
-              </option>
-            ))}
-          </select>
+          />
         )}
         {tagging ? (
           <form

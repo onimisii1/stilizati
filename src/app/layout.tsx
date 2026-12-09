@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -15,7 +15,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Stilizati", template: "%s — Stilizati" },
   description: "A quiet place to keep and show your creative work.",
+  // Full-screen and titled when added to an iPhone home screen.
+  appleWebApp: { capable: true, title: "Stilizati", statusBarStyle: "default" },
 };
+
+export const viewport: Viewport = { themeColor: "#f7f6f2" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

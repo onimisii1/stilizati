@@ -28,6 +28,8 @@
 }
 
 html {
+  /* The palette is light-only; tell the browser so built-in controls (scrollbars, date pickers) match. */
+  color-scheme: light;
   background: var(--paper);
   color: var(--ink);
 }

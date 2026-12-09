@@ -7,10 +7,15 @@ export function EntryDetail({
   entry,
   tagHref,
   aside,
+  titleSlot,
+  tagsSlot,
 }: {
   entry: EntryView;
   tagHref: (tag: string) => string;
   aside?: React.ReactNode;
+  /** Owner view: in-place editors replace the plain title and tag list. */
+  titleSlot?: React.ReactNode;
+  tagsSlot?: React.ReactNode;
 }) {
   const meta: [string, React.ReactNode][] = [];
   if (entry.made_on)
@@ -26,7 +31,7 @@ export function EntryDetail({
       <aside className="space-y-7 lg:sticky lg:top-6 lg:self-start">
         <div>
           <p className="eyebrow">{entry.kind === "text" ? "Note" : entry.kind}</p>
-          <h1 className="mt-1 font-serif text-4xl leading-tight tracking-tight">{entryLabel(entry)}</h1>
+          {titleSlot ?? <h1 className="mt-1 font-serif text-4xl leading-tight tracking-tight">{entryLabel(entry)}</h1>}
         </div>
         {meta.length > 0 && (
           <dl className="divide-y divide-line border-y border-line text-sm">
@@ -44,7 +49,8 @@ export function EntryDetail({
             <p className="text-sm leading-relaxed whitespace-pre-wrap">{entry.process_notes}</p>
           </div>
         )}
-        {entry.tags.length > 0 && (
+        {tagsSlot ??
+          (entry.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {entry.tags.map((t) => (
               <Link key={t} href={tagHref(t)} className="border border-line px-2 py-0.5 text-xs text-muted hover:border-ink hover:text-ink">
@@ -52,7 +58,7 @@ export function EntryDetail({
               </Link>
             ))}
           </div>
-        )}
+          ))}
         {entry.originalUrl && (
           <a href={entry.originalUrl} target="_blank" rel="noreferrer" className="eyebrow link-quiet block">
             View original ↗
