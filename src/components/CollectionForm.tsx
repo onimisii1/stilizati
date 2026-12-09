@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "./useFormAction";
 import type { FormState } from "@/app/actions/auth";
 import type { Collection } from "@/lib/types";
 import { Field } from "./Field";
@@ -15,9 +15,9 @@ export function CollectionForm({
   collection?: Pick<Collection, "title" | "description" | "is_public">;
   submitLabel: string;
 }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, onSubmit, pending] = useFormAction(action, undefined);
   return (
-    <form action={formAction} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <Field label="Name">
         <input name="title" required maxLength={120} defaultValue={collection?.title ?? ""} placeholder="Typography" className="field" />
       </Field>

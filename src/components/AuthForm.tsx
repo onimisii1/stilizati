@@ -1,13 +1,13 @@
 "use client";
 
+import { useFormAction } from "./useFormAction";
 import Link from "next/link";
-import { useActionState } from "react";
 import { signIn, signUp } from "@/app/actions/auth";
 import { createClient } from "@/lib/supabase/client";
 import { Field } from "./Field";
 
 export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "signup"; next?: string; googleEnabled: boolean }) {
-  const [state, action, pending] = useActionState(mode === "login" ? signIn : signUp, undefined);
+  const [state, onSubmit, pending] = useFormAction(mode === "login" ? signIn : signUp, undefined);
 
   async function google() {
     const supabase = createClient();
@@ -35,7 +35,7 @@ export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "signu
         </>
       )}
 
-      <form action={action} className={`space-y-4 ${googleEnabled ? "" : "mt-8"}`}>
+      <form onSubmit={onSubmit} className={`space-y-4 ${googleEnabled ? "" : "mt-8"}`}>
         <input type="hidden" name="next" value={next ?? ""} />
         {mode === "signup" && (
           <Field label="Username" hint="Your profile lives at /username">

@@ -1,16 +1,16 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "./useFormAction";
 import { updateProfile } from "@/app/actions/profile";
 import type { Profile } from "@/lib/types";
 import { Field } from "./Field";
 import { VisibilityToggle } from "./Toggle";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
-  const [state, action, pending] = useActionState(updateProfile, undefined);
+  const [state, onSubmit, pending] = useFormAction(updateProfile, undefined);
   return (
-    <form action={action} className="space-y-5">
-      <Field label="Username" hint="stilizati/username">
+    <form onSubmit={onSubmit} className="space-y-5">
+      <Field label="Username" hint={`Profile address: /${profile.username}`}>
         <input
           name="username"
           required

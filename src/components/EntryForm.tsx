@@ -17,9 +17,11 @@ type Props = {
   entryCollectionIds?: string[];
   initialKind?: EntryKind;
   initialCollectionId?: string;
+  /** Signed URL of the current image, shown while editing an image or sketch. */
+  imageUrl?: string | null;
 };
 
-export function EntryForm({ collections, entry, entryCollectionIds = [], initialKind = "image", initialCollectionId }: Props) {
+export function EntryForm({ collections, entry, entryCollectionIds = [], initialKind = "image", initialCollectionId, imageUrl }: Props) {
   const router = useRouter();
   const editing = !!entry;
   const [kind, setKind] = useState<EntryKind>(entry?.kind ?? initialKind);
@@ -60,7 +62,8 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
       if (!file) return setError("Choose an image to upload.");
       blob = file;
     } else if (kind === "sketch") {
-      blob = await new Promise<Blob | null>((r) => canvasRef.current?.toBlob(r, "image/png") ?? r(null));
+      const canvas = canvasRef.current;
+      blob = canvas ? await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png")) : null;
       if (!blob) return setError("The sketch could not be read.");
     }
     if (blob) formData.set("mime", blob.type);
@@ -135,6 +138,11 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
         )}
 
         {kind === "sketch" && !editing && <SketchPad canvasRef={canvasRef} />}
+
+        {editing && imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={imageUrl} alt={entry.title ?? ""} className="mx-auto block max-h-[70vh] w-auto max-w-full border border-line bg-surface" />
+        )}
 
         {kind === "link" && (
           <Field label="Link">

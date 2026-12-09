@@ -54,6 +54,9 @@ You need Node 20+ and a Supabase project (the free tier is fine).
    - Site URL: `http://localhost:3000` (your real domain in production)
    - Redirect URLs: add `http://localhost:3000/auth/callback` (and the
      production equivalent)
+   - Supabase's built-in email sender only allows a few emails an hour and
+     rejects test domains like `example.com`. Before real users sign up, add
+     your own SMTP under Authentication → Emails → SMTP Settings (e.g. Resend).
    - Email confirmation is on by default. New users get a link that lands on
      `/auth/callback`. Turn it off under Authentication → Sign In / Providers →
      Email if you want instant sign-up while developing.
@@ -62,6 +65,12 @@ You need Node 20+ and a Supabase project (the free tier is fine).
    npm run dev
    ```
    Open http://localhost:3000.
+6. **Check privacy rules** (optional, but do it after any schema change):
+   ```bash
+   npm run test:privacy
+   ```
+   This creates two throwaway users, checks 28 rules as owner, other user
+   and logged-out visitor, then deletes the users and their files.
 
 > **Windows:** run commands from a path whose letter case matches the folder
 > on disk (e.g. `D:\Onota\Stilizati`). A case mismatch makes the bundler load
@@ -94,6 +103,7 @@ src/
   lib/                      supabase clients, queries, image processing (sharp)
 supabase/migrations/        schema, RLS, storage bucket + policies
 scripts/migrate.mjs         applies migrations via DATABASE_URL
+scripts/test-privacy.mjs    end-to-end RLS/Storage checks against your project
 ```
 
 ## Notes and limits (MVP)

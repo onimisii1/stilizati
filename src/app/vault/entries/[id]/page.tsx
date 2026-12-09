@@ -4,9 +4,17 @@ import { deleteEntry, processEntryImage, setEntryVisibility } from "@/app/action
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { EntryDetail } from "@/components/EntryDetail";
 import { EntryForm } from "@/components/EntryForm";
-import { isUuid, withUrls } from "@/lib/entries";
+import { entryLabel, isUuid, withUrls } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 import type { Entry } from "@/lib/types";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!isUuid(id)) return {};
+  const { supabase } = await getUser();
+  const { data } = await supabase.from("entries").select("title, kind, url, body").eq("id", id).maybeSingle();
+  return data ? { title: entryLabel(data) } : {};
+}
 
 export default async function VaultEntryPage({
   params,
@@ -32,11 +40,12 @@ export default async function VaultEntryPage({
   const inCollections = (memberships ?? []).map((m) => m.collection_id as string);
 
   if (edit) {
+    const [withImage] = await withUrls(supabase, [entry], { display: true });
     return (
       <main className="pt-6">
         <p className="eyebrow">Editing</p>
         <h1 className="mb-8 font-serif text-5xl tracking-tight">{entry.title ?? "Untitled"}</h1>
-        <EntryForm entry={entry} collections={collections ?? []} entryCollectionIds={inCollections} />
+        <EntryForm entry={entry} collections={collections ?? []} entryCollectionIds={inCollections} imageUrl={withImage.displayUrl} />
       </main>
     );
   }

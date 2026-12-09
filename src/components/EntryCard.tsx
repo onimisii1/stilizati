@@ -8,13 +8,13 @@ export function EntryCard({ entry, href, showVisibility }: { entry: EntryView; h
     <Link href={href} className="group block">
       <div className="relative overflow-hidden border border-line bg-surface transition-colors group-hover:border-line-strong">
         <CardBody entry={entry} />
-        {showVisibility && !entry.is_public && (
-          <span className="eyebrow absolute top-2 left-2 bg-paper/90 px-1.5 py-0.5 text-[10px]">Private</span>
-        )}
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-3 px-0.5">
         <p className="truncate text-[0.8125rem] text-ink">{entryLabel(entry)}</p>
-        <p className="eyebrow shrink-0 text-[10px]">{entry.made_on ? entry.made_on.slice(0, 4) : entry.kind}</p>
+        <p className="eyebrow shrink-0 text-[10px]">
+          {showVisibility && !entry.is_public && <span title="Only you can see this">Private · </span>}
+          {entry.made_on ? entry.made_on.slice(0, 4) : entry.kind}
+        </p>
       </div>
     </Link>
   );

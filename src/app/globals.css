@@ -42,75 +42,78 @@ body {
   color: #f7f6f2;
 }
 
-/* Small caps label used across the UI. */
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
+/* Component classes sit in the components layer so Tailwind utilities can override them. */
+@layer components {
+  /* Small caps label used across the UI. */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
-.field {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 0.55rem 0.7rem;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  outline: none;
-  transition: border-color 120ms;
-}
-.field:focus {
-  border-color: var(--ink);
-}
-.field::placeholder {
-  color: var(--faint);
-}
+  .field {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color 120ms;
+  }
+  .field:focus {
+    border-color: var(--ink);
+  }
+  .field::placeholder {
+    color: var(--faint);
+  }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  padding: 0.5rem 0.95rem;
-  font-size: 0.875rem;
-  border-radius: 2px;
-  transition: opacity 120ms;
-  cursor: pointer;
-}
-.btn:hover {
-  opacity: 0.85;
-}
-.btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.btn-ghost {
-  background: transparent;
-  color: var(--ink);
-  border-color: var(--line-strong);
-}
-.btn-ghost:hover {
-  border-color: var(--ink);
-  opacity: 1;
-}
-.btn-danger {
-  background: transparent;
-  color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
-}
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0.5rem 0.95rem;
+    font-size: 0.875rem;
+    border-radius: 2px;
+    transition: opacity 120ms;
+    cursor: pointer;
+  }
+  .btn:hover {
+    opacity: 0.85;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-ghost:hover {
+    border-color: var(--ink);
+    opacity: 1;
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  }
 
-.link-quiet {
-  color: var(--muted);
-  transition: color 120ms;
-}
-.link-quiet:hover {
-  color: var(--ink);
+  .link-quiet {
+    color: var(--muted);
+    transition: color 120ms;
+  }
+  .link-quiet:hover {
+    color: var(--ink);
+  }
 }
 
 /* Masonry via CSS columns: simple, responsive, no layout JS. */
