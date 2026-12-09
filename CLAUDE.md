@@ -36,6 +36,11 @@ Postgres, Storage) + sharp + Tailwind 4. The README covers setup.
    and the `/vault` gate); `params`/`searchParams` are Promises. Cache
    Components is deliberately off, because every page depends on the session.
 
+8. **Deleting an entry means trashing it** (`trash_entries`): RLS hides rows with
+   `deleted_at` from everyone, so app queries need no extra filter. Undo calls
+   `restore_entries`; `src/lib/trash.ts` purges after 10 minutes. Only account
+   deletion removes rows directly.
+
 ## Gotchas
 
 - **Windows:** run `next dev`/`next build` from a path whose letter case matches
@@ -50,6 +55,8 @@ Postgres, Storage) + sharp + Tailwind 4. The README covers setup.
   on them, so keep that attribute on any new tile component.
 - Forms that show server errors use `useFormAction` (not a bare `<form action>`),
   so React doesn't clear what the user typed.
+- `after()` callbacks in Server Components can't read cookies; pass in what
+  they need (see the access token handed to `purgeTrash` in the vault layout).
 - Supabase's built-in email sender rejects `example.com` and allows only a few
   emails an hour. Test auth emails with real SMTP configured.
 

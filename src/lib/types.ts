@@ -28,6 +28,7 @@ export type Entry = {
   width: number | null;
   height: number | null;
   image_status: ImageStatus;
+  blur_data: string | null;
   created_at: string;
   updated_at: string;
 };

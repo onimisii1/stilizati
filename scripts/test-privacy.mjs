@@ -189,6 +189,27 @@ try {
   r = await anon.rpc("delete_my_account");
   check("anon cannot call delete_my_account", !!r.error);
 
+  // --- trash (migration 0003): deleted entries vanish for everyone until restored
+  await alice.c.from("collections").update({ is_public: true }).eq("id", col.id);
+  r = await bob.c.rpc("trash_entries", { ids: [pubId] });
+  check("bob cannot trash alice's entry", r.data === 0, JSON.stringify(r.data));
+  r = await alice.c.rpc("trash_entries", { ids: [pubId] });
+  check("alice can trash her entry", r.data === 1, r.error?.message);
+  ({ data } = await anon.from("entries").select("id").eq("id", pubId));
+  check("trashed entry hidden from visitors", data?.length === 0);
+  ({ data } = await alice.c.from("entries").select("id").eq("id", pubId));
+  check("trashed entry hidden from its owner's queries", data?.length === 0);
+  r = await anon.storage.from("entries").createSignedUrl(`${alice.id}/${pubId}/original.png`, 60);
+  check("trashed entry's file not readable by visitors", !!r.error || !r.data?.signedUrl);
+  r = await bob.c.rpc("restore_entries", { ids: [pubId] });
+  check("bob cannot restore alice's entry", r.data === 0, JSON.stringify(r.data));
+  r = await alice.c.rpc("restore_entries", { ids: [pubId] });
+  check("alice can restore (undo)", r.data === 1, r.error?.message);
+  ({ data } = await anon.from("entries").select("id").eq("id", pubId));
+  check("restored public entry visible again", data?.length === 1);
+  r = await anon.rpc("trash_entries", { ids: [pubId] });
+  check("anon cannot trash", !!r.error);
+
   console.log(`
   ${pass} passed, ${fail} failed`);
 } finally {

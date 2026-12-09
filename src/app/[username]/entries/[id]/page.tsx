@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { EntryDetail } from "@/components/EntryDetail";
 import { entryLabel, isUuid, withUrls } from "@/lib/entries";
 import { loadPublicProfile } from "@/lib/profiles";
+import { shareMeta } from "@/lib/share";
 import type { Entry } from "@/lib/types";
 
 type Props = { params: Promise<{ username: string; id: string }> };
@@ -26,7 +27,10 @@ async function load({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { entry, profile } = await load(props);
-  return { title: `${entryLabel(entry)} · ${profile.display_name ?? profile.username}` };
+  const by = profile.display_name ?? profile.username;
+  const description = [entry.medium, entry.made_on?.slice(0, 4), `by ${by}`].filter(Boolean).join(" · ");
+  // Every public entry gets a preview: its artwork, or a typographic card for notes and links.
+  return shareMeta({ title: `${entryLabel(entry)} · ${by}`, description, imageEntryId: entry.id });
 }
 
 export default async function PublicEntryPage(props: Props) {

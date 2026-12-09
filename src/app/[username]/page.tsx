@@ -6,6 +6,7 @@ import { InfiniteGrid } from "@/components/InfiniteGrid";
 import { collectionCards } from "@/lib/collections";
 import { queryEntries, readFilters, tagsFor, withUrls, GRID_URLS } from "@/lib/entries";
 import { loadPublicProfile } from "@/lib/profiles";
+import { shareImageEntry, shareMeta } from "@/lib/share";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -14,8 +15,12 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
-  const { profile } = await loadPublicProfile(username);
-  return { title: profile.display_name ?? profile.username, description: profile.bio ?? undefined };
+  const { supabase, profile } = await loadPublicProfile(username);
+  return shareMeta({
+    title: profile.display_name ?? profile.username,
+    description: profile.bio,
+    imageEntryId: await shareImageEntry(supabase, profile.id),
+  });
 }
 
 export default async function PublicProfilePage({ params, searchParams }: Props) {

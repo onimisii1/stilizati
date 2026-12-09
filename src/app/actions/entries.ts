@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { BUCKET, isUuid, parseTags } from "@/lib/entries";
 import { ALLOWED_IMAGE_TYPES, makeDerivatives } from "@/lib/images";
@@ -178,7 +177,15 @@ async function storeDerivatives(
   const imagePath = newOriginal ?? entry.image_path;
   const { error } = await supabase
     .from("entries")
-    .update({ image_path: imagePath, thumb_path: thumbPath, display_path: displayPath, width: d.width, height: d.height, image_status: "ready" })
+    .update({
+      image_path: imagePath,
+      thumb_path: thumbPath,
+      display_path: displayPath,
+      width: d.width,
+      height: d.height,
+      blur_data: d.blur.length <= 2000 ? d.blur : null,
+      image_status: "ready",
+    })
     .eq("id", id);
   if (error) return { ok: false, error: error.message };
 
@@ -256,7 +263,9 @@ export async function updateEntry(id: string, formData: FormData): Promise<Entry
   const linkChanged = existing.kind === "link" && f.url !== existing.url;
 
   // A new link drops the old page's preview image.
-  const patch = linkChanged ? { ...f, thumb_path: null, display_path: null, width: null, height: null, image_status: "none" as const } : f;
+  const patch = linkChanged
+    ? { ...f, thumb_path: null, display_path: null, width: null, height: null, blur_data: null, image_status: "none" as const }
+    : f;
   const { error } = await supabase.from("entries").update(patch).eq("id", id).eq("user_id", user.id);
   if (error) return { ok: false, error: error.message };
   try {
@@ -281,15 +290,13 @@ export async function setEntryVisibility(id: string, isPublic: boolean) {
   revalidatePath("/vault", "layout");
 }
 
-export async function deleteEntry(id: string) {
+/** Move one entry to the trash (undoable for 10 minutes; see purgeTrash). */
+export async function deleteEntry(id: string): Promise<{ ok: boolean; error?: string }> {
   const { supabase, user } = await getUser();
-  if (!user) redirect("/login");
-  if (!isUuid(id)) return;
-
-  const dir = `${user.id}/${id}`;
-  const { data: files } = await supabase.storage.from(BUCKET).list(dir);
-  if (files?.length) await supabase.storage.from(BUCKET).remove(files.map((f) => `${dir}/${f.name}`));
-  await supabase.from("entries").delete().eq("id", id).eq("user_id", user.id);
+  if (!user) return { ok: false, error: "You are signed out." };
+  if (!isUuid(id)) return { ok: false, error: "Bad entry id." };
+  const { data, error } = await supabase.rpc("trash_entries", { ids: [id] });
+  if (error || !data) return { ok: false, error: error?.message ?? "Entry not found." };
   revalidatePath("/vault", "layout");
-  redirect("/vault");
+  return { ok: true };
 }

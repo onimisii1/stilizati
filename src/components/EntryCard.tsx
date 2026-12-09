@@ -20,6 +20,14 @@ export function EntryCard({ entry, href, showVisibility }: { entry: EntryView; h
   );
 }
 
+/** Reserve the tile's shape and paint the blurred preview until the thumbnail arrives. */
+function tileStyle(entry: EntryView): React.CSSProperties {
+  return {
+    ...(entry.width && entry.height ? { aspectRatio: `${entry.width} / ${entry.height}` } : {}),
+    ...(entry.blur_data ? { backgroundImage: `url("${entry.blur_data}")`, backgroundSize: "cover" } : {}),
+  };
+}
+
 function CardBody({ entry }: { entry: EntryView }) {
   if (entry.kind === "image" || entry.kind === "sketch") {
     if (entry.thumbUrl) {
@@ -34,7 +42,7 @@ function CardBody({ entry }: { entry: EntryView }) {
           loading="lazy"
           decoding="async"
           className="block h-auto w-full"
-          style={entry.width && entry.height ? { aspectRatio: `${entry.width} / ${entry.height}` } : undefined}
+          style={tileStyle(entry)}
         />
       );
     }
@@ -55,7 +63,7 @@ function CardBody({ entry }: { entry: EntryView }) {
             loading="lazy"
             decoding="async"
             className="block h-auto w-full border-b border-line"
-            style={entry.width && entry.height ? { aspectRatio: `${entry.width} / ${entry.height}` } : undefined}
+            style={tileStyle(entry)}
           />
         )}
         <div className="p-4">

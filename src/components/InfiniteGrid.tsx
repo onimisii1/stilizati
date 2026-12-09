@@ -3,12 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { loadEntriesPage, type GridScope } from "@/app/actions/browse";
-import { bulkEntries, type BulkOp } from "@/app/actions/bulk";
+import { bulkEntries, restoreEntries, type BulkOp } from "@/app/actions/bulk";
 import type { EntryFilters } from "@/lib/entries";
 import { listen, type PendingEntry } from "@/lib/pendingEntries";
 import type { EntryView } from "@/lib/types";
 import { EntryCard } from "./EntryCard";
 import { LightboxScope } from "./Lightbox";
+import { TagInput } from "./TagInput";
 import { toast } from "./Toaster";
 
 type Props = {
@@ -24,7 +25,7 @@ type Props = {
    * Owner's vault: tiles can be selected for bulk actions, and entries added
    * elsewhere on the page (paste) appear here straight away.
    */
-  owner?: { collections: { id: string; title: string }[] };
+  owner?: { collections: { id: string; title: string }[]; tags: string[] };
 };
 
 /**
@@ -142,7 +143,29 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
       toast(res.error ?? "That didn't work.", { tone: "error" });
       return;
     }
-    toast(label.replace("{n}", String(res.count ?? ids.length)));
+    const message = label.replace("{n}", String(res.count ?? ids.length));
+    if (op.type === "delete") {
+      // No "are you sure?": deleting is undoable instead.
+      toast(message, {
+        action: {
+          label: "Undo",
+          onClick: async () => {
+            const removed = before.filter((e) => ids.includes(e.id));
+            setEntries((prev) => {
+              const present = new Set(prev.map((e) => e.id));
+              const added = prev.filter((e) => !before.some((b) => b.id === e.id)); // e.g. pasted since
+              // Put them back where they were among what's still loaded.
+              return [...added, ...before.filter((e) => present.has(e.id) || removed.includes(e))];
+            });
+            const undo = await restoreEntries(ids);
+            if (!undo.ok) toast(undo.error ?? "Couldn't restore.", { tone: "error" });
+            router.refresh();
+          },
+        },
+      });
+    } else {
+      toast(message);
+    }
     router.refresh();
   }
 
@@ -205,6 +228,7 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
           count={selected.size}
           allLoaded={selected.size === entries.length}
           collections={owner.collections}
+          allTags={owner.tags}
           onAll={() => setSelected(new Set(entries.map((e) => e.id)))}
           onClear={() => setSelected(new Set())}
           run={run}
@@ -235,6 +259,7 @@ function SelectionBar({
   count,
   allLoaded,
   collections,
+  allTags,
   onAll,
   onClear,
   run,
@@ -242,6 +267,7 @@ function SelectionBar({
   count: number;
   allLoaded: boolean;
   collections: { id: string; title: string }[];
+  allTags: string[];
   onAll: () => void;
   onClear: () => void;
   run: (op: BulkOp, label: string) => void;
@@ -295,13 +321,17 @@ function SelectionBar({
             }}
             className="flex items-center gap-1"
           >
-            <input
-              autoFocus
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              placeholder="tag, another"
-              className="w-32 border border-paper/30 bg-transparent px-1.5 py-0.5 text-paper placeholder:text-paper/40"
-            />
+            <div className="w-40 text-ink">
+              <TagInput
+                autoFocus
+                dropUp
+                value={tags}
+                onChange={setTags}
+                suggestions={allTags}
+                placeholder="tag, another"
+                className="w-full border border-paper/30 bg-transparent px-1.5 py-0.5 text-paper placeholder:text-paper/40"
+              />
+            </div>
             <button className="hover:underline">Add</button>
           </form>
         ) : (
@@ -311,7 +341,7 @@ function SelectionBar({
         )}
         <button
           type="button"
-          onClick={() => confirm(`Delete ${count} ${count === 1 ? "entry" : "entries"} and their files? This can't be undone.`) && run({ type: "delete" }, "Deleted {n}")}
+          onClick={() => run({ type: "delete" }, "Deleted {n}")}
           className="text-[#f0b4aa] hover:underline"
         >
           Delete

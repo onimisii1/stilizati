@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { deleteEntry, processEntryImage } from "@/app/actions/entries";
-import { ConfirmButton } from "@/components/ConfirmButton";
+import { processEntryImage } from "@/app/actions/entries";
+import { DeleteEntryButton } from "@/components/DeleteEntryButton";
 import { EntryDetail } from "@/components/EntryDetail";
 import { EntryForm } from "@/components/EntryForm";
 import { VisibilitySwitch } from "@/components/VisibilitySwitch";
-import { entryLabel, isUuid, withUrls } from "@/lib/entries";
+import { entryLabel, isUuid, tagsFor, withUrls } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 import type { Entry } from "@/lib/types";
 
@@ -41,12 +41,12 @@ export default async function VaultEntryPage({
   const inCollections = (memberships ?? []).map((m) => m.collection_id as string);
 
   if (edit) {
-    const [withImage] = await withUrls(supabase, [entry], { display: true });
+    const [[withImage], allTags] = await Promise.all([withUrls(supabase, [entry], { display: true }), tagsFor(supabase, user!.id)]);
     return (
       <main className="pt-6">
         <p className="eyebrow">Editing</p>
         <h1 className="mb-8 font-serif text-5xl tracking-tight">{entry.title ?? "Untitled"}</h1>
-        <EntryForm entry={entry} collections={collections ?? []} entryCollectionIds={inCollections} imageUrl={withImage.displayUrl} />
+        <EntryForm entry={entry} collections={collections ?? []} entryCollectionIds={inCollections} imageUrl={withImage.displayUrl} allTags={allTags} />
       </main>
     );
   }
@@ -102,11 +102,7 @@ export default async function VaultEntryPage({
               <Link href={`/vault/entries/${entry.id}?edit=1`} className="btn flex-1">
                 Edit
               </Link>
-              <form action={deleteEntry.bind(null, entry.id)}>
-                <ConfirmButton message="Delete this entry and its files? This can't be undone." className="btn btn-danger">
-                  Delete
-                </ConfirmButton>
-              </form>
+              <DeleteEntryButton entryId={entry.id} label={entryLabel(entry)} />
             </div>
           </div>
         }

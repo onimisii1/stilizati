@@ -5,6 +5,7 @@ import { EntryGrid } from "@/components/EntryCard";
 import { LightboxScope } from "@/components/Lightbox";
 import { isUuid, queryEntries, withUrls, GRID_URLS } from "@/lib/entries";
 import { loadPublicProfile } from "@/lib/profiles";
+import { shareImageEntry, shareMeta } from "@/lib/share";
 
 type Props = { params: Promise<{ username: string; id: string }> };
 
@@ -14,7 +15,7 @@ async function load({ params }: Props) {
   const { supabase, profile } = await loadPublicProfile(username);
   const { data: collection } = await supabase
     .from("collections")
-    .select("id, title, description")
+    .select("id, title, description, cover_entry_id")
     .eq("id", id)
     .eq("user_id", profile.id)
     .eq("is_public", true)
@@ -24,8 +25,12 @@ async function load({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { collection, profile } = await load(props);
-  return { title: `${collection.title} · ${profile.display_name ?? profile.username}` };
+  const { supabase, collection, profile } = await load(props);
+  return shareMeta({
+    title: `${collection.title} · ${profile.display_name ?? profile.username}`,
+    description: collection.description,
+    imageEntryId: await shareImageEntry(supabase, profile.id, collection),
+  });
 }
 
 export default async function PublicCollectionPage(props: Props) {

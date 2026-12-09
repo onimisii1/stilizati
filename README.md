@@ -69,7 +69,7 @@ You need Node 20+ and a Supabase project (the free tier is fine).
    ```bash
    npm run test:privacy
    ```
-   This creates two throwaway users, checks 33 rules as owner, other user
+   This creates two throwaway users, checks 42 rules as owner, other user
    and logged-out visitor, then deletes the users and their files.
 
 > **Windows:** run commands from a path whose letter case matches the folder
@@ -118,13 +118,24 @@ CLAUDE.md                   notes for AI coding sessions working on this repo
   tags, search, and filters.
 - **Grids:** masonry, 48 entries at a time with more loading as you scroll.
   Click a tile to open it in a lightbox (← → to browse, Esc to close).
-- **Fast capture:** paste (Ctrl/Cmd+V) anywhere in the vault: images become
+- **Fast capture:** paste (Ctrl/Cmd+V) or drop anywhere in the vault: images become
   image entries, a URL becomes a link, other text a note, all private. On a
   collection page they go into that collection.
 - **Bulk edits:** shift-click a tile (or tick its corner) to start selecting,
   then make public/private, tag, add to a collection or delete in one go.
 - **Instant feedback:** visibility changes, bulk edits and pasted entries show
   immediately and roll back if the save fails.
+- **Undo, not "are you sure?":** deleting moves entries to the trash with an
+  Undo in the toast; anything still there after 10 minutes is purged (files
+  too) the next time the owner opens their vault.
+- **Keyboard:** N new entry, / search, E edit, ← → and Esc in the lightbox,
+  ? for the full list.
+- **Tag suggestions** from your existing tags as you type.
+- **Blur placeholders:** tiles show a blurred preview until the thumbnail loads.
+- **Share previews:** public profiles, collections and entries have Open Graph
+  and Twitter card tags; `/og/<entryId>` serves the artwork (or a typographic
+  card for notes and links). Set `NEXT_PUBLIC_SITE_URL` in production so the
+  preview links are absolute and correct.
 
 ## Running it for real
 

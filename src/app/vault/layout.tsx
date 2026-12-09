@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { purgeTrash } from "@/lib/trash";
 import { signOut } from "@/app/actions/auth";
 import { PasteToAdd } from "@/components/PasteToAdd";
+import { Shortcuts } from "@/components/Shortcuts";
 import { Toaster } from "@/components/Toaster";
 import { Wordmark } from "@/components/Wordmark";
 import { getUser } from "@/lib/supabase/server";
@@ -10,6 +13,11 @@ export default async function VaultLayout({ children }: { children: React.ReactN
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
   const { data: profile } = await supabase.from("profiles").select("username, is_public").eq("id", user.id).single();
+  // Clear out entries deleted more than 10 minutes ago (past their Undo window).
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (session) after(() => purgeTrash(session.access_token, user.id).catch(() => {}));
 
   return (
     <div className="mx-auto max-w-[1800px] px-5 pb-24 md:px-8">
@@ -42,6 +50,7 @@ export default async function VaultLayout({ children }: { children: React.ReactN
       </header>
       {children}
       <PasteToAdd />
+      <Shortcuts />
       <Toaster />
     </div>
   );

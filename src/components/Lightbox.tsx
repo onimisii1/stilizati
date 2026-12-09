@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { entryLabel, hostOf } from "@/lib/entries";
 import type { EntryView } from "@/lib/types";
@@ -74,6 +75,9 @@ function Lightbox({
   const closeRef = useRef<HTMLButtonElement>(null);
   const swipe = useRef<number | null>(null);
 
+  const router = useRouter();
+  // Owner views (vault links) can jump straight to editing with E.
+  const editable = hrefBase.startsWith("/vault/");
   const prev = useCallback(() => hasPrev && onIndex(index - 1), [hasPrev, index, onIndex]);
   const next = useCallback(() => hasNext && onIndex(index + 1), [hasNext, index, onIndex]);
 
@@ -82,10 +86,11 @@ function Lightbox({
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowLeft") prev();
       else if (e.key === "ArrowRight") next();
+      else if ((e.key === "e" || e.key === "E") && editable && !e.metaKey && !e.ctrlKey) router.push(`${hrefBase}${entry.id}?edit=1`);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, prev, next]);
+  }, [onClose, prev, next, editable, hrefBase, entry.id, router]);
 
   // Freeze the page behind, and put focus inside for keyboard and screen readers.
   useEffect(() => {
@@ -171,7 +176,14 @@ function Media({ entry }: { entry: EntryView }) {
     return (
       // key: show the new picture immediately instead of morphing the old one.
       // eslint-disable-next-line @next/next/no-img-element
-      <img key={entry.id} src={src} alt={entry.title ?? ""} className="max-h-full max-w-full border border-line bg-surface object-contain" />
+      <img
+        key={entry.id}
+        src={src}
+        alt={entry.title ?? ""}
+        className="max-h-full max-w-full border border-line bg-surface object-contain"
+        // The grid thumbnail is already cached: show it stretched until the large copy lands.
+        style={entry.thumbUrl ? { backgroundImage: `url("${entry.thumbUrl}")`, backgroundSize: "100% 100%", aspectRatio: entry.width && entry.height ? `${entry.width} / ${entry.height}` : undefined } : undefined}
+      />
     );
   }
   if (entry.kind === "link") {

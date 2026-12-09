@@ -26,7 +26,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
           <p className="eyebrow">Your vault</p>
           <h1 className="font-serif text-5xl tracking-tight">Everything</h1>
         </div>
-        <p className="hidden text-sm text-faint md:block">Paste an image, link or text anywhere to add it · shift-click to select</p>
+        <p className="hidden text-sm text-faint md:block">Paste or drop anything to add it · shift-click to select · press ? for shortcuts</p>
         <p className="eyebrow">
           {count ?? 0} {count === 1 ? "entry" : "entries"}
         </p>
@@ -46,7 +46,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
           filters={filters}
           hrefBase="/vault/entries/"
           showVisibility
-          owner={{ collections: (collections ?? []).map((c) => ({ id: c.id, title: c.title })) }}
+          owner={{ collections: (collections ?? []).map((c) => ({ id: c.id, title: c.title })), tags }}
           empty={
             filtered ? (
               "No entries match these filters."

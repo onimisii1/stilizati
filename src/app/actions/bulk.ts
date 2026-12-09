@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { BUCKET, isUuid, parseTags, withUrls } from "@/lib/entries";
+import { isUuid, parseTags, withUrls } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 import type { Entry, EntryView } from "@/lib/types";
 
@@ -90,23 +90,24 @@ export async function bulkEntries(ids: string[], op: BulkOp): Promise<{ ok: bool
     }
 
     case "delete": {
-      const { data: owned } = await supabase.from("entries").select("id").in("id", clean).eq("user_id", user.id);
-      const mine = (owned ?? []).map((r) => r.id as string);
-      const bucket = supabase.storage.from(BUCKET);
-      // Files first (a row's files can't be found once it's gone), ten folders at a time.
-      for (let i = 0; i < mine.length; i += 10) {
-        const lists = await Promise.all(mine.slice(i, i + 10).map((id) => bucket.list(`${user.id}/${id}`)));
-        const paths = lists.flatMap((l, j) => (l.data ?? []).map((f) => `${user.id}/${mine[i + j]}/${f.name}`));
-        if (paths.length) {
-          const { error } = await bucket.remove(paths);
-          if (error) return { ok: false, error: "Some files couldn't be deleted. Nothing else was removed; try again." };
-        }
-      }
-      const { error } = await supabase.from("entries").delete().in("id", mine).eq("user_id", user.id);
-      return error ? { ok: false, error: error.message } : done(mine.length);
+      // Into the trash: gone from every view at once, restorable for 10 minutes.
+      const { data, error } = await supabase.rpc("trash_entries", { ids: clean });
+      return error ? { ok: false, error: error.message } : done(data as number);
     }
 
     default:
       return { ok: false, error: "Unknown action." };
   }
+}
+
+/** Undo a delete: bring trashed entries back. */
+export async function restoreEntries(ids: string[]): Promise<{ ok: boolean; error?: string }> {
+  const { supabase, user } = await getUser();
+  if (!user) return { ok: false, error: "You are signed out." };
+  const clean = cleanIds(ids);
+  if (!clean) return { ok: false, error: "Nothing to restore." };
+  const { error } = await supabase.rpc("restore_entries", { ids: clean });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/vault", "layout");
+  return { ok: true };
 }

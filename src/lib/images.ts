@@ -9,6 +9,8 @@ export const DISPLAY_WIDTH = 2000;
 export type Derivatives = {
   thumb: Buffer;
   display: Buffer;
+  /** Tiny WebP as a data: URL, painted under the thumbnail while it loads. */
+  blur: string;
   width: number;
   height: number;
 };
@@ -24,11 +26,12 @@ export async function makeDerivatives(input: Buffer): Promise<Derivatives> {
   const width = (oriented ? meta.height : meta.width) ?? 0;
   const height = (oriented ? meta.width : meta.height) ?? 0;
 
-  const [thumb, display] = await Promise.all([
+  const [thumb, display, tiny] = await Promise.all([
     base.clone().resize({ width: THUMB_WIDTH, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer(),
     base.clone().resize({ width: DISPLAY_WIDTH, withoutEnlargement: true }).webp({ quality: 84 }).toBuffer(),
+    base.clone().resize({ width: 16 }).webp({ quality: 40 }).toBuffer(),
   ]);
-  return { thumb, display, width, height };
+  return { thumb, display, width, height, blur: `data:image/webp;base64,${tiny.toString("base64")}` };
 }
 
 export const ALLOWED_IMAGE_TYPES: Record<string, string> = {

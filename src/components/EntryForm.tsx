@@ -8,6 +8,7 @@ import { checkImageFile, titleFromFilename, toUploadable } from "@/lib/clientIma
 import { ENTRY_KINDS, type Collection, type Entry, type EntryKind } from "@/lib/types";
 import { Field } from "./Field";
 import { SketchPad } from "./SketchPad";
+import { TagInput } from "./TagInput";
 import { VisibilityToggle } from "./Toggle";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   initialCollectionId?: string;
   /** Signed URL of the current image, shown while editing an image or sketch. */
   imageUrl?: string | null;
+  /** The user's existing tags, suggested while typing. */
+  allTags?: string[];
 };
 
 const MAX_FILES = 30;
@@ -30,7 +33,7 @@ function useObjectUrls(files: File[]) {
   return urls;
 }
 
-export function EntryForm({ collections, entry, entryCollectionIds = [], initialKind = "image", initialCollectionId, imageUrl }: Props) {
+export function EntryForm({ collections, entry, entryCollectionIds = [], initialKind = "image", initialCollectionId, imageUrl, allTags = [] }: Props) {
   const router = useRouter();
   const editing = !!entry;
   const [kind, setKind] = useState<EntryKind>(entry?.kind ?? initialKind);
@@ -252,7 +255,7 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
           <textarea name="process_notes" rows={4} defaultValue={entry?.process_notes ?? ""} className="field" />
         </Field>
         <Field label="Tags" hint="Separate with commas">
-          <input name="tags" defaultValue={entry?.tags.join(", ") ?? ""} placeholder="typography, wip" className="field" />
+          <TagInput name="tags" defaultValue={entry?.tags.join(", ") ?? ""} suggestions={allTags} placeholder="typography, wip" />
         </Field>
 
         {collections.length > 0 && (
