@@ -72,7 +72,7 @@ export function Shortcuts() {
           {SHORTCUTS.map(([k, v]) => (
             <div key={k} className="flex items-center justify-between gap-6 py-2">
               <dt>
-                <kbd className="border border-line-strong bg-paper px-1.5 py-0.5 font-mono text-xs">{k}</kbd>
+                <kbd className="border border-line-strong bg-paper px-1.5 py-0.5 font-mono text-xs whitespace-nowrap">{k}</kbd>
               </dt>
               <dd className="text-right text-muted">{v}</dd>
             </div>

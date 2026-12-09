@@ -41,10 +41,10 @@ export function ArrangeList({ collectionId, entries }: { collectionId: string; e
   return (
     <div>
       <div className="mb-4 flex items-center gap-3">
-        <button type="button" className="btn" disabled={!dirty || saving} onClick={save}>
+        <button type="button" className="btn shrink-0 whitespace-nowrap" disabled={!dirty || saving} onClick={save}>
           {saving ? "Saving…" : "Save order"}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => router.push(`/vault/collections/${collectionId}`)}>
+        <button type="button" className="btn btn-ghost shrink-0" onClick={() => router.push(`/vault/collections/${collectionId}`)}>
           Done
         </button>
         <p className="text-sm text-muted">Drag rows, or use the arrows. Visitors see public entries in this order.</p>
