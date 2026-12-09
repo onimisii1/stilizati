@@ -4,7 +4,7 @@ import { CollectionList } from "@/components/CollectionList";
 import { FilterBar } from "@/components/FilterBar";
 import { InfiniteGrid } from "@/components/InfiniteGrid";
 import { collectionCards } from "@/lib/collections";
-import { queryEntries, readFilters, tagsFor, withUrls } from "@/lib/entries";
+import { queryEntries, readFilters, tagsFor, withUrls, GRID_URLS } from "@/lib/entries";
 import { loadPublicProfile } from "@/lib/profiles";
 
 type Props = {
@@ -30,7 +30,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     tagsFor(supabase, profile.id, true),
     collectionCards(supabase, profile.id, { publicOnly: true }),
   ]);
-  const views = await withUrls(supabase, page.entries);
+  const views = await withUrls(supabase, page.entries, GRID_URLS);
 
   return (
     <main>

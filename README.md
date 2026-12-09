@@ -117,6 +117,14 @@ CLAUDE.md                   notes for AI coding sessions working on this repo
 - **Organising:** collections with a chosen cover and drag-to-arrange order,
   tags, search, and filters.
 - **Grids:** masonry, 48 entries at a time with more loading as you scroll.
+  Click a tile to open it in a lightbox (← → to browse, Esc to close).
+- **Fast capture:** paste (Ctrl/Cmd+V) anywhere in the vault: images become
+  image entries, a URL becomes a link, other text a note, all private. On a
+  collection page they go into that collection.
+- **Bulk edits:** shift-click a tile (or tick its corner) to start selecting,
+  then make public/private, tag, add to a collection or delete in one go.
+- **Instant feedback:** visibility changes, bulk edits and pasted entries show
+  immediately and roll back if the save fails.
 
 ## Running it for real
 

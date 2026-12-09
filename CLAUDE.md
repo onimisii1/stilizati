@@ -43,6 +43,11 @@ Postgres, Storage) + sharp + Tailwind 4. The README covers setup.
   fails with "Cannot read properties of null (reading 'useContext')".
 - Component CSS classes (`.btn`, `.field`, …) live in `@layer components` in
   `globals.css`, so Tailwind utilities can override them. Keep new ones there.
+- Adding entries from the client goes through `src/lib/addEntry.ts` (form and
+  paste share it). Pasted entries reach the vault grid through the window
+  events in `src/lib/pendingEntries.ts`. Toasts: `toast()` from `Toaster.tsx`.
+- Grid tiles are `<a data-entry-id>`; `LightboxScope` intercepts plain clicks
+  on them, so keep that attribute on any new tile component.
 - Forms that show server errors use `useFormAction` (not a bare `<form action>`),
   so React doesn't clear what the user typed.
 - Supabase's built-in email sender rejects `example.com` and allows only a few

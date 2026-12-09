@@ -96,6 +96,9 @@ export async function tagsFor(supabase: SupabaseClient, userId: string, publicOn
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
 }
 
+/** Grids sign the display copy too, so the lightbox opens without another round trip. */
+export const GRID_URLS = { thumb: true, display: true } as const;
+
 /**
  * Swap storage paths for signed URLs in one round trip. Signing runs as the
  * requesting user, so Storage RLS decides whether each file may be seen.

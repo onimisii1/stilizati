@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/actions/auth";
+import { PasteToAdd } from "@/components/PasteToAdd";
+import { Toaster } from "@/components/Toaster";
 import { Wordmark } from "@/components/Wordmark";
 import { getUser } from "@/lib/supabase/server";
 
@@ -39,6 +41,8 @@ export default async function VaultLayout({ children }: { children: React.ReactN
         </div>
       </header>
       {children}
+      <PasteToAdd />
+      <Toaster />
     </div>
   );
 }

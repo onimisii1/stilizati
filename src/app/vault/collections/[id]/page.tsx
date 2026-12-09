@@ -6,7 +6,8 @@ import { CollectionForm } from "@/components/CollectionForm";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { EntryCard } from "@/components/EntryCard";
 import { FilterBar } from "@/components/FilterBar";
-import { isUuid, queryEntries, readFilters, withUrls } from "@/lib/entries";
+import { LightboxScope } from "@/components/Lightbox";
+import { isUuid, queryEntries, readFilters, withUrls, GRID_URLS } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -43,7 +44,7 @@ export default async function VaultCollectionPage({
     queryEntries(supabase, user!.id, filters, { limit: 500 }),
     supabase.from("profiles").select("username, is_public").eq("id", user!.id).single(),
   ]);
-  const views = await withUrls(supabase, entries);
+  const views = await withUrls(supabase, entries, GRID_URLS);
   const tags = [...new Set(entries.flatMap((e) => e.tags))].sort();
   const hiddenCount = views.filter((e) => !e.is_public).length;
   const cover = views.find((e) => e.id === collection.cover_entry_id);
@@ -78,6 +79,7 @@ export default async function VaultCollectionPage({
             <FilterBar tags={tags} showVisibility />
             <div className="mt-8">
               {views.length ? (
+                <LightboxScope entries={views} hrefBase="/vault/entries/">
                 <div className="masonry">
                   {views.map((e) => {
                     const isCover = e.id === collection.cover_entry_id;
@@ -101,6 +103,7 @@ export default async function VaultCollectionPage({
                     );
                   })}
                 </div>
+                </LightboxScope>
               ) : (
                 <p className="py-16 text-muted">Nothing in this collection yet. Add entries from their edit page, or add a new one here.</p>
               )}

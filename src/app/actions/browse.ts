@@ -1,6 +1,6 @@
 "use server";
 
-import { isUuid, queryEntries, withUrls, type EntryFilters } from "@/lib/entries";
+import { isUuid, queryEntries, withUrls, GRID_URLS, type EntryFilters } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 import type { EntryView } from "@/lib/types";
 
@@ -20,5 +20,5 @@ export async function loadEntriesPage(
   if (!isUuid(scope.ownerId) || !Number.isInteger(offset) || offset < 0) return { entries: [], hasMore: false };
   const publicOnly = scope.publicOnly || user?.id !== scope.ownerId;
   const page = await queryEntries(supabase, scope.ownerId, filters, { publicOnly, offset });
-  return { entries: await withUrls(supabase, page.entries), hasMore: page.hasMore };
+  return { entries: await withUrls(supabase, page.entries, GRID_URLS), hasMore: page.hasMore };
 }

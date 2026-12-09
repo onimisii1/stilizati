@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { deleteEntry, processEntryImage, setEntryVisibility } from "@/app/actions/entries";
+import { deleteEntry, processEntryImage } from "@/app/actions/entries";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { EntryDetail } from "@/components/EntryDetail";
 import { EntryForm } from "@/components/EntryForm";
+import { VisibilitySwitch } from "@/components/VisibilitySwitch";
 import { entryLabel, isUuid, withUrls } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 import type { Entry } from "@/lib/types";
@@ -78,21 +79,7 @@ export default async function VaultEntryPage({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-3">
-              <div className="text-sm">
-                <p>{entry.is_public ? "Public" : "Private"}</p>
-                <p className="text-xs text-muted">
-                  {entry.is_public
-                    ? profile?.is_public
-                      ? "Shown on your profile."
-                      : "Will show once your profile is public."
-                    : "Only you can see this."}
-                </p>
-              </div>
-              <form action={setEntryVisibility.bind(null, entry.id, !entry.is_public)}>
-                <button className="btn btn-ghost">{entry.is_public ? "Make private" : "Make public"}</button>
-              </form>
-            </div>
+            <VisibilitySwitch entryId={entry.id} isPublic={entry.is_public} profilePublic={!!profile?.is_public} />
 
             {entry.is_public && profile?.is_public && (
               <Link href={`/${profile.username}/entries/${entry.id}`} className="eyebrow link-quiet block">

@@ -1,25 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { loadEntriesPage, type GridScope } from "@/app/actions/browse";
+import { bulkEntries, type BulkOp } from "@/app/actions/bulk";
 import type { EntryFilters } from "@/lib/entries";
+import { listen, type PendingEntry } from "@/lib/pendingEntries";
 import type { EntryView } from "@/lib/types";
 import { EntryCard } from "./EntryCard";
+import { LightboxScope } from "./Lightbox";
+import { toast } from "./Toaster";
 
-/**
- * Masonry grid that renders the first page from the server and fetches the
- * rest as the reader nears the bottom. Give it a `key` that changes with the
- * filters so a new search starts from the top.
- */
-export function InfiniteGrid({
-  initial,
-  initialHasMore,
-  scope,
-  filters,
-  hrefBase,
-  showVisibility,
-  empty,
-}: {
+type Props = {
   initial: EntryView[];
   initialHasMore: boolean;
   scope: GridScope;
@@ -28,13 +20,34 @@ export function InfiniteGrid({
   hrefBase: string;
   showVisibility?: boolean;
   empty?: React.ReactNode;
-}) {
+  /**
+   * Owner's vault: tiles can be selected for bulk actions, and entries added
+   * elsewhere on the page (paste) appear here straight away.
+   */
+  owner?: { collections: { id: string; title: string }[] };
+};
+
+/**
+ * Masonry grid: first page rendered by the server, the rest fetched as the
+ * reader nears the bottom. Tiles open in a lightbox. Give it a `key` that
+ * changes with the filters so a new search starts from the top.
+ */
+export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase, showVisibility, empty, owner }: Props) {
+  const router = useRouter();
   const [entries, setEntries] = useState(initial);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [pending, setPending] = useState<PendingEntry[]>([]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const lastPicked = useRef<number | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
+  const selecting = selected.size > 0;
+  // Forget the range anchor whenever the selection empties.
+  useEffect(() => {
+    if (!selecting) lastPicked.current = null;
+  }, [selecting]);
 
   async function loadMore() {
     if (busy.current || !hasMore) return;
@@ -65,15 +78,112 @@ export function InfiniteGrid({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMore, failed, entries.length]);
 
-  if (!entries.length) return <div className="py-24 text-center text-muted">{empty ?? "Nothing here yet."}</div>;
+  // Entries being added elsewhere (paste): placeholder first, real tile when done.
+  useEffect(() => {
+    if (!owner) return;
+    const offs = [
+      listen("stilizati:pending", (p) => setPending((prev) => [p, ...prev])),
+      listen("stilizati:added", ({ tempId, view }) => {
+        setPending((prev) => prev.filter((p) => p.tempId !== tempId));
+        if (view) setEntries((prev) => [view, ...prev.filter((e) => e.id !== view.id)]);
+      }),
+      listen("stilizati:failed", ({ tempId }) => setPending((prev) => prev.filter((p) => p.tempId !== tempId))),
+    ];
+    return () => offs.forEach((off) => off());
+  }, [owner]);
+
+  // Esc clears a selection (unless the lightbox is what's open).
+  useEffect(() => {
+    if (!selecting) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.querySelector("[role=dialog]") && setSelected(new Set());
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selecting]);
+
+  function pick(index: number, range: boolean) {
+    const id = entries[index].id;
+    setSelected((prev) => {
+      const next = new Set(prev);
+      // A range only makes sense from a tile picked in this same selection.
+      if (range && prev.size > 0 && lastPicked.current !== null && lastPicked.current < entries.length) {
+        const [a, b] = [lastPicked.current, index].sort((x, y) => x - y);
+        for (let i = a; i <= b; i++) next.add(entries[i].id);
+      } else if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+    lastPicked.current = index;
+  }
+
+  /** While selecting, a click (or any shift-click) on a tile selects instead of opening. */
+  function onTileClickCapture(e: React.MouseEvent, index: number) {
+    if (!owner || !(selecting || e.shiftKey)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    pick(index, e.shiftKey);
+  }
+
+  /** Apply a bulk action, updating the grid first and rolling back if the server says no. */
+  async function run(op: BulkOp, label: string) {
+    const ids = [...selected];
+    const before = entries;
+    if (op.type === "visibility") setEntries((prev) => prev.map((e) => (selected.has(e.id) ? { ...e, is_public: op.isPublic } : e)));
+    if (op.type === "delete") setEntries((prev) => prev.filter((e) => !selected.has(e.id)));
+    if (op.type === "addTags") {
+      const add = op.tags.split(/[,#\n]/).map((t) => t.trim().toLowerCase()).filter(Boolean);
+      setEntries((prev) => prev.map((e) => (selected.has(e.id) ? { ...e, tags: [...new Set([...e.tags, ...add])].sort() } : e)));
+    }
+    setSelected(new Set());
+
+    const res = await bulkEntries(ids, op);
+    if (!res.ok) {
+      setEntries(before);
+      setSelected(new Set(ids));
+      toast(res.error ?? "That didn't work.", { tone: "error" });
+      return;
+    }
+    toast(label.replace("{n}", String(res.count ?? ids.length)));
+    router.refresh();
+  }
+
+  if (!entries.length && !pending.length) return <div className="py-24 text-center text-muted">{empty ?? "Nothing here yet."}</div>;
 
   return (
     <>
-      <div className="masonry">
-        {entries.map((e) => (
-          <EntryCard key={e.id} entry={e} href={`${hrefBase}${e.id}`} showVisibility={showVisibility} />
-        ))}
-      </div>
+      <LightboxScope entries={entries} hrefBase={hrefBase} disabled={selecting} onNearEnd={loadMore}>
+        <div className="masonry">
+          {pending.map((p) => (
+            <PendingTile key={p.tempId} p={p} />
+          ))}
+          {entries.map((e, i) => {
+            const isSel = selected.has(e.id);
+            return (
+              <div key={e.id} className="group/tile relative" onClickCapture={(ev) => onTileClickCapture(ev, i)}>
+                <div className={isSel ? "outline-2 outline-offset-2 outline-ink" : ""}>
+                  <EntryCard entry={e} href={`${hrefBase}${e.id}`} showVisibility={showVisibility} />
+                </div>
+                {owner && (
+                  <button
+                    type="button"
+                    aria-label={isSel ? "Deselect" : "Select"}
+                    aria-pressed={isSel}
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      pick(i, ev.shiftKey);
+                    }}
+                    className={`absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center border text-xs transition-opacity ${
+                      isSel ? "border-ink bg-ink text-paper opacity-100" : "border-line-strong bg-paper/90 text-transparent"
+                    } ${selecting ? "opacity-100" : "opacity-0 group-hover/tile:opacity-100 focus:opacity-100"}`}
+                  >
+                    ✓
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </LightboxScope>
+
       <div ref={sentinel} className="eyebrow flex h-16 items-center justify-center">
         {failed ? (
           <button type="button" onClick={loadMore} className="link-quiet">
@@ -89,6 +199,128 @@ export function InfiniteGrid({
           "End"
         ) : null}
       </div>
+
+      {owner && selecting && (
+        <SelectionBar
+          count={selected.size}
+          allLoaded={selected.size === entries.length}
+          collections={owner.collections}
+          onAll={() => setSelected(new Set(entries.map((e) => e.id)))}
+          onClear={() => setSelected(new Set())}
+          run={run}
+        />
+      )}
     </>
+  );
+}
+
+function PendingTile({ p }: { p: PendingEntry }) {
+  return (
+    <div>
+      <div className="relative overflow-hidden border border-line bg-surface">
+        {p.previewUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={p.previewUrl} alt="" className="block h-auto w-full opacity-50" />
+        ) : (
+          <p className="line-clamp-6 p-4 font-serif text-lg text-muted">{p.label}</p>
+        )}
+        <span className="eyebrow absolute inset-x-0 bottom-0 bg-paper/90 px-2 py-1 text-[10px]">Adding…</span>
+      </div>
+      <p className="mt-2 truncate px-0.5 text-[0.8125rem] text-muted">{p.label}</p>
+    </div>
+  );
+}
+
+function SelectionBar({
+  count,
+  allLoaded,
+  collections,
+  onAll,
+  onClear,
+  run,
+}: {
+  count: number;
+  allLoaded: boolean;
+  collections: { id: string; title: string }[];
+  onAll: () => void;
+  onClear: () => void;
+  run: (op: BulkOp, label: string) => void;
+}) {
+  const [tagging, setTagging] = useState(false);
+  const [tags, setTags] = useState("");
+  const plural = (n: string) => `{n} ${n}`;
+
+  return (
+    <div className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
+      <div role="toolbar" aria-label="Selected entries" className="flex flex-wrap items-center gap-x-4 gap-y-2 border border-ink bg-ink px-4 py-2.5 text-sm text-paper shadow-lg">
+        <span className="eyebrow text-paper/70">{count} selected</span>
+        {!allLoaded && (
+          <button type="button" onClick={onAll} className="opacity-80 hover:opacity-100">
+            Select all
+          </button>
+        )}
+        <span className="h-4 w-px bg-paper/25" />
+        <button type="button" onClick={() => run({ type: "visibility", isPublic: true }, `Made ${plural("public")}`)} className="hover:underline">
+          Make public
+        </button>
+        <button type="button" onClick={() => run({ type: "visibility", isPublic: false }, `Made ${plural("private")}`)} className="hover:underline">
+          Make private
+        </button>
+        {collections.length > 0 && (
+          <select
+            aria-label="Add to collection"
+            value=""
+            onChange={(e) => {
+              const c = collections.find((x) => x.id === e.target.value);
+              if (c) run({ type: "addToCollection", collectionId: c.id }, `Added {n} to “${c.title}”`);
+            }}
+            className="cursor-pointer border border-paper/30 bg-ink px-1.5 py-0.5 text-paper"
+          >
+            <option value="">Add to collection…</option>
+            {collections.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title}
+              </option>
+            ))}
+          </select>
+        )}
+        {tagging ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!tags.trim()) return;
+              run({ type: "addTags", tags }, "Tagged {n}");
+              setTags("");
+              setTagging(false);
+            }}
+            className="flex items-center gap-1"
+          >
+            <input
+              autoFocus
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              placeholder="tag, another"
+              className="w-32 border border-paper/30 bg-transparent px-1.5 py-0.5 text-paper placeholder:text-paper/40"
+            />
+            <button className="hover:underline">Add</button>
+          </form>
+        ) : (
+          <button type="button" onClick={() => setTagging(true)} className="hover:underline">
+            Add tags
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => confirm(`Delete ${count} ${count === 1 ? "entry" : "entries"} and their files? This can't be undone.`) && run({ type: "delete" }, "Deleted {n}")}
+          className="text-[#f0b4aa] hover:underline"
+        >
+          Delete
+        </button>
+        <span className="h-4 w-px bg-paper/25" />
+        <button type="button" onClick={onClear} className="opacity-80 hover:opacity-100" aria-label="Clear selection (Esc)">
+          ✕
+        </button>
+      </div>
+    </div>
   );
 }

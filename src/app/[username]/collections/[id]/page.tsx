@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EntryGrid } from "@/components/EntryCard";
-import { isUuid, queryEntries, withUrls } from "@/lib/entries";
+import { LightboxScope } from "@/components/Lightbox";
+import { isUuid, queryEntries, withUrls, GRID_URLS } from "@/lib/entries";
 import { loadPublicProfile } from "@/lib/profiles";
 
 type Props = { params: Promise<{ username: string; id: string }> };
@@ -30,7 +31,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function PublicCollectionPage(props: Props) {
   const { supabase, profile, collection } = await load(props);
   const { entries } = await queryEntries(supabase, profile.id, { collection: collection.id }, { publicOnly: true, limit: 500 });
-  const views = await withUrls(supabase, entries);
+  const views = await withUrls(supabase, entries, GRID_URLS);
 
   return (
     <main>
@@ -41,7 +42,9 @@ export default async function PublicCollectionPage(props: Props) {
         <h1 className="font-serif text-6xl leading-none tracking-tight">{collection.title}</h1>
         {collection.description && <p className="mt-4 max-w-2xl text-muted">{collection.description}</p>}
       </div>
-      <EntryGrid entries={views} hrefFor={(e) => `/${profile.username}/entries/${e.id}`} empty="Nothing public in this collection yet." />
+      <LightboxScope entries={views} hrefBase={`/${profile.username}/entries/`}>
+        <EntryGrid entries={views} hrefFor={(e) => `/${profile.username}/entries/${e.id}`} empty="Nothing public in this collection yet." />
+      </LightboxScope>
     </main>
   );
 }

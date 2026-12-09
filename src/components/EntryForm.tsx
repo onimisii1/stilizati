@@ -2,11 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createEntry, prepareImageReplace, processEntryImage, updateEntry } from "@/app/actions/entries";
+import { prepareImageReplace, updateEntry } from "@/app/actions/entries";
+import { addImageEntry, addTextEntry, errorText, uploadAndProcess } from "@/lib/addEntry";
 import { checkImageFile, titleFromFilename, toUploadable } from "@/lib/clientImages";
-import { createClient } from "@/lib/supabase/client";
 import { ENTRY_KINDS, type Collection, type Entry, type EntryKind } from "@/lib/types";
-import { BUCKET_NAME } from "@/lib/upload";
 import { Field } from "./Field";
 import { SketchPad } from "./SketchPad";
 import { VisibilityToggle } from "./Toggle";
@@ -24,17 +23,6 @@ type Props = {
 
 const MAX_FILES = 30;
 const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif,image/tiff,image/heic,image/heif,.heic,.heif";
-
-/** Upload an original straight to Storage, then have the server make the WebP copies. */
-async function uploadAndProcess(entryId: string, path: string, blob: Blob, replacing: boolean) {
-  const supabase = createClient();
-  const { error } = await supabase.storage
-    .from(BUCKET_NAME)
-    .upload(path, blob, { contentType: blob.type, upsert: true, cacheControl: "31536000" });
-  if (error) throw new Error(`Upload failed: ${error.message}`);
-  const processed = await processEntryImage(entryId, replacing ? path : undefined);
-  if (!processed.ok) throw new Error(processed.error);
-}
 
 function useObjectUrls(files: File[]) {
   const urls = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
@@ -74,7 +62,7 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
       if (editing) await saveEdit(formData);
       else await saveNew(formData);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorText(err));
       setBusy(false);
       setStatus(null);
     }
@@ -97,13 +85,10 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
   }
 
   async function saveNew(formData: FormData) {
-    formData.set("kind", kind);
-
     if (kind === "text" || kind === "link") {
       setStatus("Saving…");
-      const res = await createEntry(formData);
-      if (!res.ok) throw new Error(res.error);
-      router.push(`/vault/entries/${res.id}`);
+      const id = await addTextEntry(kind, formData);
+      router.push(`/vault/entries/${id}`);
       router.refresh();
       return;
     }
@@ -112,13 +97,9 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
       const canvas = canvasRef.current;
       const blob = canvas ? await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/png")) : null;
       if (!blob) throw new Error("The sketch could not be read.");
-      formData.set("mime", blob.type);
-      setStatus("Saving…");
-      const res = await createEntry(formData);
-      if (!res.ok || !res.uploadPath) throw new Error(res.ok ? "Couldn't prepare the upload." : res.error);
       setStatus("Uploading…");
-      await uploadAndProcess(res.id, res.uploadPath, blob, false);
-      router.push(`/vault/entries/${res.id}`);
+      const id = await addImageEntry(blob, formData, "sketch");
+      router.push(`/vault/entries/${id}`);
       router.refresh();
       return;
     }
@@ -133,17 +114,12 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
       const step = files.length > 1 ? ` ${i + 1} of ${files.length}` : "";
       try {
         setStatus(/\.hei[cf]$/i.test(file.name) ? `Converting HEIC${step}…` : `Uploading${step}…`);
-        const blob = await toUploadable(file);
         const fd = new FormData();
         formData.forEach((v, k) => fd.append(k, v));
-        fd.set("mime", blob.type);
         fd.set("title", files.length > 1 ? (baseTitle ? `${baseTitle} ${i + 1}` : titleFromFilename(file.name)) : baseTitle);
-        const res = await createEntry(fd);
-        if (!res.ok || !res.uploadPath) throw new Error(res.ok ? "couldn't prepare the upload" : res.error);
-        await uploadAndProcess(res.id, res.uploadPath, blob, false);
-        lastId = res.id;
+        lastId = await addImageEntry(file, fd);
       } catch (err) {
-        failures.push(`${file.name}: ${err instanceof Error ? err.message : String(err)}`);
+        failures.push(`${file.name}: ${errorText(err)}`);
       }
     }
 

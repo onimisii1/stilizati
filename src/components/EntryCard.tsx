@@ -5,7 +5,7 @@ import type { EntryView } from "@/lib/types";
 /** One tile in the masonry grid. */
 export function EntryCard({ entry, href, showVisibility }: { entry: EntryView; href: string; showVisibility?: boolean }) {
   return (
-    <Link href={href} className="group block">
+    <Link href={href} data-entry-id={entry.id} className="group block">
       <div className="relative overflow-hidden border border-line bg-surface transition-colors group-hover:border-line-strong">
         <CardBody entry={entry} />
       </div>

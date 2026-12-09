@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FilterBar } from "@/components/FilterBar";
 import { InfiniteGrid } from "@/components/InfiniteGrid";
-import { queryEntries, readFilters, tagsFor, withUrls } from "@/lib/entries";
+import { queryEntries, readFilters, tagsFor, withUrls, GRID_URLS } from "@/lib/entries";
 import { getUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Vault" };
@@ -16,7 +16,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
     supabase.from("collections").select("id, title").eq("user_id", user!.id).order("title"),
     supabase.from("entries").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
   ]);
-  const views = await withUrls(supabase, page.entries);
+  const views = await withUrls(supabase, page.entries, GRID_URLS);
   const filtered = Object.values(filters).some(Boolean);
 
   return (
@@ -26,6 +26,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
           <p className="eyebrow">Your vault</p>
           <h1 className="font-serif text-5xl tracking-tight">Everything</h1>
         </div>
+        <p className="hidden text-sm text-faint md:block">Paste an image, link or text anywhere to add it · shift-click to select</p>
         <p className="eyebrow">
           {count ?? 0} {count === 1 ? "entry" : "entries"}
         </p>
@@ -45,6 +46,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
           filters={filters}
           hrefBase="/vault/entries/"
           showVisibility
+          owner={{ collections: (collections ?? []).map((c) => ({ id: c.id, title: c.title })) }}
           empty={
             filtered ? (
               "No entries match these filters."
