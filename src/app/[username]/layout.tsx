@@ -14,7 +14,7 @@ export default async function ProfileLayout({
 
   return (
     <>
-      <div aria-hidden className="hazard h-2" />
+      <div aria-hidden className="headroom" />
       <div className="mx-auto max-w-[1800px] px-5 pb-24 md:px-8">
         {isOwner && !profile.is_public && (
           <div className="eyebrow -mx-5 mb-2 bg-accent px-5 py-2 text-on-accent md:-mx-8 md:px-8">

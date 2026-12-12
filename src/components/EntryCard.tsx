@@ -16,10 +16,17 @@ export function EntryCard({ entry, href, showVisibility }: { entry: EntryView; h
             <span className="truncate text-xs tracking-wide text-ink uppercase">{entryLabel(entry)}</span>
           </p>
           <p className="eyebrow shrink-0 text-[10px]">
-            {showVisibility && !entry.is_public && <span title="Only you can see this">Private · </span>}
+            {showVisibility && (
+              <span
+                className={`led mr-1.5 ${entry.is_public ? "led-on" : "led-off"}`}
+                title={entry.is_public ? "Public: shown on your profile" : "Private: only you can see this"}
+                aria-label={entry.is_public ? "Public" : "Private"}
+              />
+            )}
             {entry.made_on ? entry.made_on.slice(0, 4) : entry.kind}
           </p>
         </div>
+        <div aria-hidden className="wheel-stop" />
       </div>
     </Link>
   );

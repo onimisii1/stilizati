@@ -172,7 +172,7 @@ and is shown through "View original".
 | **Supabase Postgres** | Profiles, entries, collections, tags, privacy rules | Row-level security makes the database refuse private data |
 | **Supabase Storage** | Image files in a private bucket | Same privacy rules; signed, short-lived URLs |
 | **sharp** | Thumbnail, display copy and blur for every image | Fast; works on Supabase's free plan (no image transforms) |
-| **Tailwind CSS 4** | Design system in `src/app/globals.css` | Underground car park: asphalt and concrete greys with a concrete grain, safety-yellow highlights and hazard tape, Big Shoulders Stencil headings and wordmark, JetBrains Mono for everything else. Navigation is level signs (P1 Vault, P2 Collections…), grid tiles are numbered parking bays with concrete pillars between the columns, and collections are lettered zones |
+| **Tailwind CSS 4** | Design system in `src/app/globals.css` | Underground car park: asphalt and concrete greys with a concrete grain, safety-yellow highlights and hazard tape, Big Shoulders Stencil headings and wordmark, JetBrains Mono for everything else. Navigation is level signs (P1 Vault, P2 Collections…), grid tiles are numbered parking bays (with wheel stops, and a green or red bay light for public or private) with concrete pillars between the columns, and collections are lettered zones. A "max headroom" plate hangs on the hazard tape, and each level's code is painted large on the floor behind its title |
 | **heic-to** | iPhone HEIC → JPEG in the browser | Loaded only when a HEIC file is picked |
 
 Laravel + React was the alternative. It would have meant building auth, file

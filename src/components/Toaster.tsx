@@ -38,7 +38,7 @@ export function Toaster() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`pointer-events-auto border px-4 py-2.5 text-sm shadow-sm ${t.tone === "error" ? "border-danger/40 bg-surface text-danger" : "border-ink bg-ink text-paper"}`}
+          className={`pointer-events-auto border px-4 py-2.5 text-sm shadow-sm ${t.tone === "error" ? "border-danger/40 bg-surface text-danger" : "border-2 border-paper bg-accent font-bold text-paper"}`}
         >
           {t.text}
           {t.action && (

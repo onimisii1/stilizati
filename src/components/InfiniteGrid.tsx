@@ -242,13 +242,13 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
             Couldn&apos;t load more. Retry
           </button>
         ) : loading ? (
-          "Loading…"
+          "Loading more bays…"
         ) : hasMore ? (
           <button type="button" onClick={loadMore} className="link-quiet">
             Load more
           </button>
         ) : entries.length > 24 ? (
-          "End"
+          "End of level"
         ) : null}
       </div>
 
@@ -280,6 +280,7 @@ function PendingTile({ p }: { p: PendingEntry }) {
         <span className="eyebrow absolute inset-x-0 bottom-0 bg-paper/90 px-2 py-1 text-[10px]">Adding…</span>
       </div>
       <p className="mt-2.5 truncate text-xs text-muted uppercase">{p.label}</p>
+      <div aria-hidden className="wheel-stop" />
     </div>
   );
 }

@@ -111,7 +111,7 @@ export function Dropdown({
         onKeyDown={onKeyDown}
         className={`flex items-center gap-2 border px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors ${
           dark
-            ? "border-paper/30 bg-ink text-paper hover:border-paper/60"
+            ? "border-paper/40 bg-accent text-paper hover:border-paper"
             : `bg-surface text-ink hover:border-line-strong ${value ? "border-ink" : "border-line"}`
         }`}
       >
@@ -128,7 +128,7 @@ export function Dropdown({
           aria-label={label}
           className={`absolute z-40 max-h-72 min-w-full overflow-auto border py-1 text-sm shadow-lg ${
             dropUp ? "bottom-full mb-1" : "top-full mt-1"
-          } ${align === "right" ? "right-0" : "left-0"} ${dark ? "border-paper/30 bg-ink text-paper" : "border-line-strong bg-surface text-ink"}`}
+          } ${align === "right" ? "right-0" : "left-0"} ${dark ? "border-paper bg-accent text-paper" : "border-line-strong bg-surface text-ink"}`}
         >
           {all.map((o, i) => {
             const selected = o.value === value;
@@ -142,7 +142,7 @@ export function Dropdown({
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => pick(i)}
                 className={`flex cursor-pointer items-center justify-between gap-6 px-3 py-1.5 whitespace-nowrap ${
-                  i === active ? (dark ? "bg-paper/15" : "bg-paper") : ""
+                  i === active ? (dark ? "bg-paper/15" : "bg-accent text-on-accent") : ""
                 } ${!o.value && placeholder === undefined ? (dark ? "text-paper/60" : "text-muted") : ""}`}
               >
                 <span>{o.label}</span>

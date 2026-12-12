@@ -22,7 +22,7 @@ export default async function VaultLayout({ children }: { children: React.ReactN
 
   return (
     <>
-      <div aria-hidden className="hazard h-2" />
+      <div aria-hidden className="headroom" />
       <div className="mx-auto max-w-[1800px] px-5 pb-24 md:px-8">
         <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b-2 border-concrete py-5">
           <Wordmark href="/vault" />

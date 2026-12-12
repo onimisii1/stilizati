@@ -17,8 +17,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
 
   return (
     <>
-      <div aria-hidden className="hazard h-2" />
-      <main className="mx-auto flex min-h-[calc(100vh-0.5rem)] max-w-6xl flex-col px-6 py-8">
+      <div aria-hidden className="headroom" />
+      <main className="mx-auto flex min-h-[calc(100vh-1.5rem)] max-w-6xl flex-col px-6 py-8">
         <header className="flex items-center justify-between">
           <Wordmark />
           <nav className="flex items-center gap-5">
@@ -36,7 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ a
             Your account and everything in it has been deleted.
           </p>
         )}
-        <section className="flex flex-1 flex-col justify-center py-20">
+        <section data-level="P0" className="level-head flex flex-1 flex-col justify-center py-20">
           <p className="eyebrow mb-6">Level P0 · Entrance · An archive for makers</p>
           <h1 className="max-w-5xl font-display text-7xl md:text-9xl">
             Keep everything you make. <span className="text-accent">Show only what you choose.</span>

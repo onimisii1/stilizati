@@ -39,7 +39,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
 
   return (
     <main>
-      <section className="grid gap-6 border-b border-line pt-10 pb-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section data-level="P3" className="level-head grid gap-6 border-b border-line pt-10 pb-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
           <h1 className="font-display text-6xl leading-none md:text-7xl">{profile.display_name ?? profile.username}</h1>
           <p className="eyebrow mt-3">@{profile.username}</p>
@@ -54,12 +54,14 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
         </div>
       </section>
 
-      <nav className="flex gap-6 pt-5 pb-1 text-sm">
-        <Link href={`/${profile.username}`} className={view === "work" ? "text-ink" : "link-quiet"}>
-          Work
+      <nav className="flex gap-2 pt-6 pb-4">
+        <Link href={`/${profile.username}`} className="sign" aria-current={view === "work" ? "page" : undefined}>
+          <b>Bays</b>
+          <span>Work</span>
         </Link>
-        <Link href={`/${profile.username}?view=collections`} className={view === "collections" ? "text-ink" : "link-quiet"}>
-          Collections <span className="text-faint">{collections.length}</span>
+        <Link href={`/${profile.username}?view=collections`} className="sign" aria-current={view === "collections" ? "page" : undefined}>
+          <b>{collections.length}</b>
+          <span>Collections</span>
         </Link>
       </nav>
 

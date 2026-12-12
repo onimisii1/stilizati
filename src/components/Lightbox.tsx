@@ -133,7 +133,7 @@ function Lightbox({
     >
       <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-8">
         <p className="eyebrow">
-          {index + 1} / {entries.length}
+          Bay {String(index + 1).padStart(2, "0")} / {entries.length}
         </p>
         <div className="flex items-center gap-5 text-sm">
           <Link href={`${hrefBase}${entry.id}`} className="link-quiet">

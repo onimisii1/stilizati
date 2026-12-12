@@ -48,9 +48,11 @@ html {
 body {
   font-family: var(--font-mono);
   font-size: 0.875rem;
-  /* Concrete: fine grain plus a few large damp stains. */
+  /* Concrete: pools of light from the ceiling strips, fine grain, a few large damp stains. */
   background-color: var(--paper);
   background-image:
+    radial-gradient(ellipse 40% 32% at 18% 0%, rgb(255 246 214 / 0.06), transparent 70%),
+    radial-gradient(ellipse 40% 32% at 82% 0%, rgb(255 246 214 / 0.05), transparent 70%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 -0.2'/%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23s)'/%3E%3C/svg%3E");
   background-attachment: fixed;
@@ -212,6 +214,80 @@ body {
     counter-increment: zone;
     content: counter(zone, upper-alpha);
   }
+  /* Concrete wheel stop at the back of each bay, with two painted stripes. */
+  .wheel-stop {
+    height: 7px;
+    width: 55%;
+    margin: 0.65rem auto 0;
+    background: linear-gradient(
+      90deg,
+      var(--line-strong) 0 18%,
+      var(--accent) 18% 30%,
+      var(--line-strong) 30% 70%,
+      var(--accent) 70% 82%,
+      var(--line-strong) 82%
+    );
+    opacity: 0.85;
+  }
+
+  /* Bay guidance lights: green for public, red for private. */
+  .led {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    vertical-align: 1px;
+  }
+  .led-on {
+    background: #37e07a;
+    box-shadow: 0 0 6px #37e07a;
+  }
+  .led-off {
+    background: #ff3b30;
+    box-shadow: 0 0 6px #ff3b30;
+  }
+
+  /* Hazard tape across the top with the clearance plate hung in the middle. */
+  .headroom {
+    position: relative;
+    height: 22px;
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 12px, #0d0d0d 12px 24px);
+  }
+  .headroom::after {
+    content: "Max headroom 2.10 m";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 3px 10px;
+    border: 2px solid var(--accent);
+    background: #0d0d0d;
+    color: var(--accent);
+    font: 700 10px/1 var(--font-mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* The level code painted huge on the floor behind a page title. */
+  .level-head {
+    position: relative;
+    isolation: isolate;
+  }
+  .level-head::before {
+    content: attr(data-level);
+    position: absolute;
+    right: 0;
+    bottom: 0.1rem;
+    z-index: -1;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(6rem, 13vw, 13rem);
+    line-height: 0.8;
+    color: color-mix(in srgb, var(--accent) 8%, transparent);
+    pointer-events: none;
+  }
+
   .bay-no::before {
     counter-increment: bay;
     content: counter(bay, decimal-leading-zero);

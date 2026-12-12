@@ -6,7 +6,11 @@ import { getUser } from "@/lib/supabase/server";
 
 export const metadata = { title: "Vault" };
 
-export default async function VaultPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function VaultPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { supabase, user } = await getUser();
   const sp = await searchParams;
   const filters = readFilters(sp);
@@ -21,29 +25,35 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
 
   return (
     <main>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 pt-6 pb-5">
+      <div data-level="P1" className="level-head flex flex-wrap items-end justify-between gap-x-6 gap-y-1 pt-6 pb-5">
         <div>
           <p className="eyebrow">Level P1 · Your vault</p>
           <h1 className="font-display text-6xl">Everything</h1>
         </div>
-        <p className="hidden text-sm text-faint md:block">Paste or drop anything to add it · shift-click to select · press ? for shortcuts</p>
-        <p className="eyebrow shrink-0 whitespace-nowrap">
-          {count ?? 0} {count === 1 ? "entry" : "entries"}
+        <p className="hidden text-sm text-faint md:block">
+          Paste or drop anything to add it · shift-click to select · press ? for shortcuts
+        </p>
+        <p className="eyebrow flex shrink-0 items-center gap-3 whitespace-nowrap">
+          <span className="hidden sm:inline">
+            <span className="led led-on mr-1.5" /> Public <span className="led led-off mr-1.5 ml-2" /> Private
+          </span>
+          <span>
+            {count ?? 0} {count === 1 ? "entry" : "entries"}
+          </span>
         </p>
       </div>
       {sp.notice === "password-changed" && <p className="mb-4 text-sm text-muted">Your password has been changed.</p>}
       {sp.notice === "shared" && (
         <p className="mb-4 text-sm text-muted">
           Added {Number(sp.added) || 0} from your share sheet, kept private.
-          {Number(sp.skipped) > 0 && ` ${Number(sp.skipped)} couldn't be added (only JPEG, PNG, WebP, GIF, AVIF and TIFF up to 30 MB).`}
+          {Number(sp.skipped) > 0 &&
+            ` ${Number(sp.skipped)} couldn't be added (only JPEG, PNG, WebP, GIF, AVIF and TIFF up to 30 MB).`}
         </p>
       )}
-      {sp.notice === "share-failed" && <p className="mb-4 text-sm text-danger">That share couldn&apos;t be read. Try again, or paste it instead.</p>}
-      <FilterBar
-        tags={tags}
-        collections={(collections ?? []).map((c) => ({ value: c.id, label: c.title }))}
-        showVisibility
-      />
+      {sp.notice === "share-failed" && (
+        <p className="mb-4 text-sm text-danger">That share couldn&apos;t be read. Try again, or paste it instead.</p>
+      )}
+      <FilterBar tags={tags} collections={(collections ?? []).map((c) => ({ value: c.id, label: c.title }))} showVisibility />
       <div className="mt-8">
         <InfiniteGrid
           key={JSON.stringify(filters)}
@@ -59,7 +69,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
               "No entries match these filters."
             ) : (
               <div>
-                <p className="font-display text-3xl text-ink">Your vault is empty.</p>
+                <p className="font-display text-3xl text-ink">Every bay is empty.</p>
                 <p className="mt-2">
                   <Link href="/vault/new" className="underline underline-offset-4">
                     Add your first piece

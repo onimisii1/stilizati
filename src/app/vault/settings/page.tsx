@@ -12,7 +12,7 @@ export default async function SettingsPage() {
   const profile = data as Profile;
 
   return (
-    <main className="max-w-xl pt-6">
+    <main data-level="P4" className="level-head max-w-xl pt-6">
       <p className="eyebrow">Level P4 · Settings</p>
       <h1 className="mb-8 font-display text-6xl">Profile</h1>
       <ProfileForm profile={profile} />

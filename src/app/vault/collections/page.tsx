@@ -12,7 +12,7 @@ export default async function CollectionsPage() {
 
   return (
     <main className="grid gap-12 pt-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div>
+      <div data-level="P2" className="level-head">
         <p className="eyebrow">Level P2 · Zones</p>
         <h1 className="mb-8 font-display text-6xl">Collections</h1>
         {cards.length ? (
