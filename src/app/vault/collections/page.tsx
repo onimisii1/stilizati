@@ -13,8 +13,8 @@ export default async function CollectionsPage() {
   return (
     <main className="grid gap-12 pt-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div>
-        <p className="eyebrow">Your vault</p>
-        <h1 className="mb-8 font-serif text-5xl tracking-tight">Collections</h1>
+        <p className="eyebrow">Level P2 · Zones</p>
+        <h1 className="mb-8 font-display text-6xl">Collections</h1>
         {cards.length ? (
           <CollectionList collections={cards} hrefFor={(id) => `/vault/collections/${id}`} showVisibility />
         ) : (

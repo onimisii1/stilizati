@@ -41,7 +41,7 @@ export default async function PublicProfilePage({ params, searchParams }: Props)
     <main>
       <section className="grid gap-6 border-b border-line pt-10 pb-10 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div>
-          <h1 className="font-serif text-6xl leading-none tracking-tight md:text-7xl">{profile.display_name ?? profile.username}</h1>
+          <h1 className="font-display text-6xl leading-none md:text-7xl">{profile.display_name ?? profile.username}</h1>
           <p className="eyebrow mt-3">@{profile.username}</p>
         </div>
         <div className="self-end text-sm">

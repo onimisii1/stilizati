@@ -21,13 +21,13 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
 
   return (
     <main>
-      <div className="flex items-end justify-between pt-6 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 pt-6 pb-5">
         <div>
-          <p className="eyebrow">Your vault</p>
-          <h1 className="font-serif text-5xl tracking-tight">Everything</h1>
+          <p className="eyebrow">Level P1 · Your vault</p>
+          <h1 className="font-display text-6xl">Everything</h1>
         </div>
         <p className="hidden text-sm text-faint md:block">Paste or drop anything to add it · shift-click to select · press ? for shortcuts</p>
-        <p className="eyebrow">
+        <p className="eyebrow shrink-0 whitespace-nowrap">
           {count ?? 0} {count === 1 ? "entry" : "entries"}
         </p>
       </div>
@@ -59,7 +59,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
               "No entries match these filters."
             ) : (
               <div>
-                <p className="font-serif text-3xl text-ink">Your vault is empty.</p>
+                <p className="font-display text-3xl text-ink">Your vault is empty.</p>
                 <p className="mt-2">
                   <Link href="/vault/new" className="underline underline-offset-4">
                     Add your first piece

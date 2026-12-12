@@ -31,7 +31,7 @@ export function EntryDetail({
       <aside className="space-y-7 lg:sticky lg:top-6 lg:self-start">
         <div>
           <p className="eyebrow">{entry.kind === "text" ? "Note" : entry.kind}</p>
-          {titleSlot ?? <h1 className="mt-1 font-serif text-4xl leading-tight tracking-tight">{entryLabel(entry)}</h1>}
+          {titleSlot ?? <h1 className="mt-1 font-display text-4xl leading-tight">{entryLabel(entry)}</h1>}
         </div>
         {meta.length > 0 && (
           <dl className="divide-y divide-line border-y border-line text-sm">
@@ -101,7 +101,7 @@ function Media({ entry }: { entry: EntryView }) {
         )}
         <a href={entry.url!} target="_blank" rel="noreferrer nofollow" className="group block">
           <p className="eyebrow">↗ {hostOf(entry.url)}</p>
-          <p className="mt-6 font-serif text-4xl break-words group-hover:underline md:text-5xl">{entry.title ?? entry.url}</p>
+          <p className="mt-6 font-display text-4xl break-words group-hover:underline md:text-5xl">{entry.title ?? entry.url}</p>
           <p className="mt-3 text-sm break-all text-muted">{entry.url}</p>
         </a>
         {entry.body && <p className="prose-note mt-10 border-t border-line pt-8">{entry.body}</p>}

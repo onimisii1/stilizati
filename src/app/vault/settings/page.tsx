@@ -13,8 +13,8 @@ export default async function SettingsPage() {
 
   return (
     <main className="max-w-xl pt-6">
-      <p className="eyebrow">Settings</p>
-      <h1 className="mb-8 font-serif text-5xl tracking-tight">Profile</h1>
+      <p className="eyebrow">Level P4 · Settings</p>
+      <h1 className="mb-8 font-display text-6xl">Profile</h1>
       <ProfileForm profile={profile} />
 
       <section className="mt-16 border-t border-line pt-6">

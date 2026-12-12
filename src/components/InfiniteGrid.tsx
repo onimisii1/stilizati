@@ -209,8 +209,8 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
                       ev.stopPropagation();
                       pick(i, ev.shiftKey);
                     }}
-                    className={`absolute top-2 left-2 z-10 flex h-6 w-6 items-center justify-center border text-xs transition-opacity ${
-                      isSel ? "border-accent bg-accent text-ink opacity-100" : "border-line-strong bg-paper/90 text-transparent"
+                    className={`absolute top-2 left-5 z-10 flex h-6 w-6 items-center justify-center border text-xs transition-opacity ${
+                      isSel ? "border-accent bg-accent text-on-accent opacity-100" : "border-line-strong bg-paper/90 text-transparent"
                     } ${selecting ? "opacity-100" : "opacity-0 group-hover/tile:opacity-100 focus:opacity-100"}`}
                   >
                     ✓
@@ -225,7 +225,7 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
                     }}
                     title={e.is_public ? "Public: click to make private" : "Private: click to make public"}
                     aria-label={e.is_public ? `Make “${e.title ?? "entry"}” private` : `Make “${e.title ?? "entry"}” public`}
-                    className="eyebrow absolute top-2 right-2 z-10 border border-line-strong bg-paper/90 px-1.5 py-0.5 text-[10px] opacity-0 transition-opacity group-hover/tile:opacity-100 hover:border-ink hover:text-ink focus:opacity-100"
+                    className="eyebrow absolute top-2 right-5 z-10 border border-line-strong bg-paper/90 px-1.5 py-0.5 text-[10px] opacity-0 transition-opacity group-hover/tile:opacity-100 hover:border-ink hover:text-ink focus:opacity-100"
                   >
                     {e.is_public ? "Public" : "Private"}
                   </button>
@@ -269,17 +269,17 @@ export function InfiniteGrid({ initial, initialHasMore, scope, filters, hrefBase
 
 function PendingTile({ p }: { p: PendingEntry }) {
   return (
-    <div>
+    <div className="bay">
       <div className="relative overflow-hidden border border-line bg-surface">
         {p.previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.previewUrl} alt="" className="block h-auto w-full opacity-50" />
         ) : (
-          <p className="line-clamp-6 p-4 font-serif text-lg text-muted">{p.label}</p>
+          <p className="line-clamp-6 p-4 text-sm text-muted">{p.label}</p>
         )}
         <span className="eyebrow absolute inset-x-0 bottom-0 bg-paper/90 px-2 py-1 text-[10px]">Adding…</span>
       </div>
-      <p className="mt-2 truncate px-0.5 text-[0.8125rem] text-muted">{p.label}</p>
+      <p className="mt-2.5 truncate text-xs text-muted uppercase">{p.label}</p>
     </div>
   );
 }
@@ -307,7 +307,7 @@ function SelectionBar({
 
   return (
     <div className="fixed inset-x-0 bottom-5 z-40 flex justify-center px-4">
-      <div role="toolbar" aria-label="Selected entries" className="flex flex-wrap items-center gap-x-4 gap-y-2 border border-ink bg-ink px-4 py-2.5 text-sm text-paper shadow-lg">
+      <div role="toolbar" aria-label="Selected entries" className="flex flex-wrap items-center gap-x-4 gap-y-2 border-2 border-paper bg-accent px-4 py-2.5 text-sm font-bold text-paper shadow-lg">
         <span className="eyebrow text-paper/70">{count} selected</span>
         {!allLoaded && (
           <button type="button" onClick={onAll} className="opacity-80 hover:opacity-100">
@@ -367,7 +367,7 @@ function SelectionBar({
         <button
           type="button"
           onClick={() => run({ type: "delete" }, "Deleted {n}")}
-          className="font-medium text-accent hover:underline"
+          className="bg-paper px-2 py-0.5 text-danger hover:underline"
         >
           Delete
         </button>

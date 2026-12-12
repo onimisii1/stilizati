@@ -19,7 +19,7 @@ export function AuthForm({ mode, next, googleEnabled }: { mode: "login" | "signu
 
   return (
     <div className="w-full max-w-sm">
-      <h1 className="font-serif text-5xl tracking-tight">{mode === "login" ? "Welcome back" : "Start a vault"}</h1>
+      <h1 className="font-display text-6xl">{mode === "login" ? "Welcome back" : "Start a vault"}</h1>
       <p className="mt-2 text-muted">
         {mode === "login" ? "Sign in to your archive." : "Everything you add is private until you say otherwise."}
       </p>

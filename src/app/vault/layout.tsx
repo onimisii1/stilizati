@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GarageNav } from "@/components/GarageNav";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { purgeTrash } from "@/lib/trash";
@@ -20,38 +21,42 @@ export default async function VaultLayout({ children }: { children: React.ReactN
   if (session) after(() => purgeTrash(session.access_token, user.id).catch(() => {}));
 
   return (
-    <div className="mx-auto max-w-[1800px] px-5 pb-24 md:px-8">
-      <header className="flex flex-wrap items-center gap-x-8 gap-y-3 py-6">
-        <Wordmark href="/vault" />
-        <nav className="flex items-center gap-5 text-sm">
-          <Link href="/vault" className="link-quiet">
-            Vault
-          </Link>
-          <Link href="/vault/collections" className="link-quiet">
-            Collections
-          </Link>
-          {profile && (
-            <Link href={`/${profile.username}`} className="link-quiet">
-              Profile{!profile.is_public && <span className="text-faint"> (private)</span>}
+    <>
+      <div aria-hidden className="hazard h-2" />
+      <div className="mx-auto max-w-[1800px] px-5 pb-24 md:px-8">
+        <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b-2 border-concrete py-5">
+          <Wordmark href="/vault" />
+          <GarageNav
+            levels={[
+              { code: "P1", label: "Vault", href: "/vault" },
+              { code: "P2", label: "Collections", href: "/vault/collections" },
+              ...(profile
+                ? [
+                    {
+                      code: "P3",
+                      label: "Profile",
+                      href: `/${profile.username}`,
+                      note: profile.is_public ? undefined : "(private)",
+                    },
+                  ]
+                : []),
+              { code: "P4", label: "Settings", href: "/vault/settings" },
+            ]}
+          />
+          <div className="ml-auto flex items-center gap-4">
+            <form action={signOut}>
+              <button className="eyebrow link-quiet font-bold">Exit ↗</button>
+            </form>
+            <Link href="/vault/new" className="btn">
+              + New<span className="hidden sm:inline">&nbsp;entry</span>
             </Link>
-          )}
-          <Link href="/vault/settings" className="link-quiet">
-            Settings
-          </Link>
-        </nav>
-        <div className="ml-auto flex items-center gap-4">
-          <form action={signOut}>
-            <button className="link-quiet text-sm">Sign out</button>
-          </form>
-          <Link href="/vault/new" className="btn">
-            + New entry
-          </Link>
-        </div>
-      </header>
-      {children}
-      <PasteToAdd />
-      <Shortcuts />
-      <Toaster />
-    </div>
+          </div>
+        </header>
+        {children}
+        <PasteToAdd />
+        <Shortcuts />
+        <Toaster />
+      </div>
+    </>
   );
 }

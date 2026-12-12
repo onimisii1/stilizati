@@ -54,12 +54,12 @@ export function InlineTitle({ entryId, title, fallback }: { entryId: string; tit
             setEditing(false);
           }
         }}
-        className="mt-1 w-full border-b border-ink bg-transparent font-serif text-4xl leading-tight tracking-tight outline-none"
+        className="mt-1 w-full border-b border-ink bg-transparent font-display text-4xl leading-tight outline-none"
       />
     );
   }
   return (
-    <h1 className="mt-1 font-serif text-4xl leading-tight tracking-tight">
+    <h1 className="mt-1 font-display text-4xl leading-tight">
       <button
         type="button"
         onClick={() => {

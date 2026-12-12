@@ -156,7 +156,7 @@ export function PasteToAdd() {
   return (
     <div className="pointer-events-none fixed inset-3 z-50 flex items-center justify-center border-2 border-dashed border-ink bg-paper/85">
       <div className="text-center">
-        <p className="font-serif text-5xl">Drop to add</p>
+        <p className="font-display text-5xl">Drop to add</p>
         <p className="mt-2 text-sm text-muted">
           Images, or a link from another tab · private until you say otherwise{collectionId ? " · goes into this collection" : ""}
         </p>

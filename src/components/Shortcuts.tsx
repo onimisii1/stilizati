@@ -63,7 +63,7 @@ export function Shortcuts() {
     <div role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" className="fixed inset-0 z-50 flex items-center justify-center bg-paper/80 p-6" onClick={() => setHelp(false)}>
       <div className="w-full max-w-md border border-ink bg-surface p-6 shadow-lg" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="font-serif text-3xl">Shortcuts</h2>
+          <h2 className="font-display text-3xl">Shortcuts</h2>
           <button type="button" onClick={() => setHelp(false)} className="link-quiet text-xl leading-none" aria-label="Close">
             ×
           </button>

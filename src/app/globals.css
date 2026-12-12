@@ -1,33 +1,41 @@
 @import "tailwindcss";
 
-/* Dark gothic editorial: near-black walls, bone text, one oxblood accent.
+/* Underground car park: asphalt floors, poured-concrete walls, painted bay
+   lines and one safety-yellow highlight. Stencil for signs, mono for everything else.
    The work supplies the rest of the colour. */
 :root {
-  --paper: #0e0d0c;
-  --surface: #171513;
-  --ink: #e8e2d4;
-  --muted: #9a9183;
-  --faint: #625b52;
-  --line: #2a2622;
-  --line-strong: #453d35;
-  --accent: #8f2a2a;
-  --danger: #d4675f;
+  --paper: #121314; /* asphalt */
+  --surface: #1c1e20; /* poured concrete, in shadow */
+  --concrete: #26292b; /* pillars and walls */
+  --ink: #e7e4db;
+  --muted: #9b9d9a;
+  --faint: #65696b;
+  --line: #2d3033;
+  --line-strong: #4a4f53;
+  --paint: #cfcabb; /* worn bay-line paint */
+  --accent: #f5c518; /* safety yellow */
+  --on-accent: #111111;
+  --orange: #ff6a1a; /* safety orange */
+  --danger: #ff6a1a;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
+  --color-concrete: var(--concrete);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-paint: var(--paint);
   --color-danger: var(--danger);
   --color-accent: var(--accent);
-  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-serif-face), ui-serif, Georgia, serif;
+  --color-on-accent: var(--on-accent);
+  --color-orange: var(--orange);
+  --font-sans: var(--font-mono-face), ui-monospace, monospace;
   --font-mono: var(--font-mono-face), ui-monospace, monospace;
-  --font-blackletter: var(--font-blackletter-face), var(--font-serif-face), serif;
+  --font-display: var(--font-display-face), var(--font-mono-face), sans-serif;
 }
 
 html {
@@ -38,39 +46,102 @@ html {
 }
 
 body {
-  font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  /* Concrete: fine grain plus a few large damp stains. */
+  background-color: var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 -0.2'/%3E%3C/filter%3E%3Crect width='900' height='900' filter='url(%23s)'/%3E%3C/svg%3E");
+  background-attachment: fixed;
 }
 
 ::selection {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 /* Component classes sit in the components layer so Tailwind utilities can override them. */
 @layer components {
+  /* Stencilled sign lettering for headings. */
+  .font-display {
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+  }
+  /* Browsers reset text-transform on form controls; keep headings that are buttons or inputs stencilled too. */
+  .font-display :is(button, input),
+  :is(button, input).font-display {
+    text-transform: uppercase;
+  }
+
   /* Small caps label used across the UI. */
   .eyebrow {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
+  }
+
+  /* Yellow-and-black warning tape. */
+  .hazard {
+    background: repeating-linear-gradient(-45deg, var(--accent) 0 12px, #0d0d0d 12px 24px);
+  }
+
+  /* A level sign: code block on the left, label on the right. */
+  .sign {
+    display: inline-flex;
+    align-items: stretch;
+    border: 2px solid var(--line-strong);
+    background: var(--surface);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+    transition: border-color 120ms, background 120ms, color 120ms;
+  }
+  .sign > b {
+    display: flex;
+    align-items: center;
+    padding: 0.35rem 0.5rem;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .sign > span {
+    display: flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+  }
+  .sign:hover {
+    border-color: var(--accent);
+  }
+  .sign[aria-current="page"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .sign[aria-current="page"] > b {
+    background: var(--on-accent);
+    color: var(--accent);
   }
 
   .field {
     width: 100%;
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 2px;
+    border: 1px solid var(--line-strong);
+    border-radius: 0;
     padding: 0.55rem 0.7rem;
-    font-size: 0.9375rem;
-    line-height: 1.4;
+    font-size: 0.875rem;
+    line-height: 1.45;
     outline: none;
     transition: border-color 120ms;
   }
   .field:focus {
-    border-color: var(--ink);
+    border-color: var(--accent);
   }
   .field::placeholder {
     color: var(--faint);
@@ -81,17 +152,20 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    border: 1px solid var(--accent);
+    border: 2px solid var(--accent);
     background: var(--accent);
-    color: var(--ink);
+    color: var(--on-accent);
     padding: 0.5rem 0.95rem;
-    font-size: 0.875rem;
-    border-radius: 2px;
-    transition: opacity 120ms;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 0;
+    transition: filter 120ms;
     cursor: pointer;
   }
   .btn:hover {
-    opacity: 0.85;
+    filter: brightness(1.1);
   }
   .btn:disabled {
     opacity: 0.45;
@@ -103,13 +177,13 @@ body {
     border-color: var(--line-strong);
   }
   .btn-ghost:hover {
-    border-color: var(--ink);
-    opacity: 1;
+    border-color: var(--accent);
+    filter: none;
   }
   .btn-danger {
     background: transparent;
     color: var(--danger);
-    border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    border-color: color-mix(in srgb, var(--danger) 50%, transparent);
   }
 
   .link-quiet {
@@ -117,13 +191,39 @@ body {
     transition: color 120ms;
   }
   .link-quiet:hover {
-    color: var(--ink);
+    color: var(--accent);
+  }
+
+  /* A parking bay: painted lines either side, open at the front, number on the floor. */
+  .bay {
+    border-inline: 3px solid var(--paint);
+    padding: 0 0.5rem 0.6rem;
+    background: color-mix(in srgb, var(--paper) 55%, transparent);
+    transition: border-color 120ms;
+  }
+  .group:hover .bay,
+  .bay:hover {
+    border-color: var(--accent);
+  }
+  .zones {
+    counter-reset: zone;
+  }
+  .zone-no::before {
+    counter-increment: zone;
+    content: counter(zone, upper-alpha);
+  }
+  .bay-no::before {
+    counter-increment: bay;
+    content: counter(bay, decimal-leading-zero);
   }
 }
 
 /* Masonry via CSS columns: simple, responsive, no layout JS. */
+/* Bays fill the columns; concrete pillars stand between them. */
 .masonry {
-  column-gap: 1.25rem;
+  counter-reset: bay;
+  column-gap: 1.75rem;
+  column-rule: 6px solid var(--concrete);
   columns: 2;
 }
 @media (min-width: 768px) {
@@ -143,12 +243,12 @@ body {
 }
 .masonry > * {
   break-inside: avoid;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
 }
 
 .prose-note {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  line-height: 1.55;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.7;
   white-space: pre-wrap;
 }

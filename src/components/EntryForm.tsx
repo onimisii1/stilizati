@@ -183,7 +183,7 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
               </div>
             ) : (
               <>
-                <span className="font-serif text-2xl">Drop images</span>
+                <span className="font-display text-2xl">Drop images</span>
                 <span className="mt-1 text-sm text-muted">
                   or click to choose · up to {MAX_FILES} at once · JPEG, PNG, WebP, GIF, AVIF, TIFF, HEIC · 30 MB each
                 </span>
@@ -232,7 +232,7 @@ export function EntryForm({ collections, entry, entryCollectionIds = [], initial
               name="body"
               rows={kind === "text" ? 12 : 4}
               defaultValue={entry?.body ?? ""}
-              className="field font-serif text-lg"
+              className="field text-base"
               placeholder={kind === "text" ? "Write…" : ""}
             />
           </Field>

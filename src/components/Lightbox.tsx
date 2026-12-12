@@ -161,7 +161,7 @@ function Lightbox({
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 px-5 py-4 md:px-8">
         <div className="min-w-0">
-          <p className="truncate font-serif text-2xl">{entryLabel(entry)}</p>
+          <p className="truncate font-display text-2xl">{entryLabel(entry)}</p>
           {meta.length > 0 && <p className="text-sm text-muted">{meta.join(" · ")}</p>}
         </div>
         {entry.tags.length > 0 && <p className="eyebrow">{entry.tags.map((t) => `#${t}`).join("  ")}</p>}
@@ -204,7 +204,7 @@ function Media({ entry }: { entry: EntryView }) {
         )}
         <div className="p-6">
           <p className="eyebrow">↗ {hostOf(entry.url)}</p>
-          <p className="mt-3 font-serif text-3xl group-hover:underline">{entry.title ?? entry.url}</p>
+          <p className="mt-3 font-display text-3xl group-hover:underline">{entry.title ?? entry.url}</p>
           {entry.body && <p className="mt-3 text-muted">{entry.body}</p>}
         </div>
       </a>

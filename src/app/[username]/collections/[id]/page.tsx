@@ -44,7 +44,7 @@ export default async function PublicCollectionPage(props: Props) {
         ← Collections
       </Link>
       <div className="mt-2 mb-8 border-b border-line pb-8">
-        <h1 className="font-serif text-6xl leading-none tracking-tight">{collection.title}</h1>
+        <h1 className="font-display text-6xl leading-none">{collection.title}</h1>
         {collection.description && <p className="mt-4 max-w-2xl text-muted">{collection.description}</p>}
       </div>
       <LightboxScope entries={views} hrefBase={`/${profile.username}/entries/`}>

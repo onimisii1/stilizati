@@ -2,19 +2,24 @@ import Link from "next/link";
 import { entryLabel, hostOf } from "@/lib/entries";
 import type { EntryView } from "@/lib/types";
 
-/** One tile in the masonry grid. */
+/** One tile in the masonry grid: a parking bay, numbered in grid order (see .bay-no). */
 export function EntryCard({ entry, href, showVisibility }: { entry: EntryView; href: string; showVisibility?: boolean }) {
   return (
     <Link href={href} data-entry-id={entry.id} className="group block">
-      <div className="relative overflow-hidden border border-line bg-surface transition-colors group-hover:border-line-strong">
-        <CardBody entry={entry} />
-      </div>
-      <div className="mt-2 flex items-baseline justify-between gap-3 px-0.5">
-        <p className="truncate text-[0.8125rem] text-ink">{entryLabel(entry)}</p>
-        <p className="eyebrow shrink-0 text-[10px]">
-          {showVisibility && !entry.is_public && <span title="Only you can see this">Private · </span>}
-          {entry.made_on ? entry.made_on.slice(0, 4) : entry.kind}
-        </p>
+      <div className="bay">
+        <div className="relative overflow-hidden border border-line bg-surface">
+          <CardBody entry={entry} />
+        </div>
+        <div className="mt-2.5 flex items-center justify-between gap-3">
+          <p className="flex min-w-0 items-center gap-2">
+            <span aria-hidden className="bay-no shrink-0 font-display text-xl leading-none text-accent" />
+            <span className="truncate text-xs tracking-wide text-ink uppercase">{entryLabel(entry)}</span>
+          </p>
+          <p className="eyebrow shrink-0 text-[10px]">
+            {showVisibility && !entry.is_public && <span title="Only you can see this">Private · </span>}
+            {entry.made_on ? entry.made_on.slice(0, 4) : entry.kind}
+          </p>
+        </div>
       </div>
     </Link>
   );
@@ -68,7 +73,7 @@ function CardBody({ entry }: { entry: EntryView }) {
         )}
         <div className="p-4">
           <p className={`eyebrow ${entry.thumbUrl ? "mb-2" : "mb-6"}`}>↗ {hostOf(entry.url)}</p>
-          <p className="font-serif text-xl leading-snug">{entry.title ?? entry.url}</p>
+          <p className="font-display text-xl leading-snug">{entry.title ?? entry.url}</p>
           {entry.body && <p className="mt-2 line-clamp-3 text-sm text-muted">{entry.body}</p>}
         </div>
       </div>
@@ -77,7 +82,7 @@ function CardBody({ entry }: { entry: EntryView }) {
   return (
     <div className="p-4">
       {entry.title && <p className="eyebrow mb-3">{entry.title}</p>}
-      <p className="line-clamp-[10] font-serif text-lg leading-snug whitespace-pre-wrap">{entry.body}</p>
+      <p className="line-clamp-[10] text-sm leading-relaxed whitespace-pre-wrap text-ink">{entry.body}</p>
     </div>
   );
 }

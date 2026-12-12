@@ -46,7 +46,7 @@ export default async function VaultEntryPage({
     return (
       <main className="pt-6">
         <p className="eyebrow">Editing</p>
-        <h1 className="mb-8 font-serif text-5xl tracking-tight">{entry.title ?? "Untitled"}</h1>
+        <h1 className="mb-8 font-display text-6xl">{entry.title ?? "Untitled"}</h1>
         <EntryForm entry={entry} collections={collections ?? []} entryCollectionIds={inCollections} imageUrl={withImage.displayUrl} allTags={allTags} />
       </main>
     );

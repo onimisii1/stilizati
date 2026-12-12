@@ -18,7 +18,7 @@ export default async function NewEntryPage({ searchParams }: { searchParams: Pro
   return (
     <main className="pt-6">
       <p className="eyebrow">New entry</p>
-      <h1 className="mb-8 font-serif text-5xl tracking-tight">Add to the vault</h1>
+      <h1 className="mb-8 font-display text-6xl">Add to the vault</h1>
       <EntryForm
         collections={collections ?? []}
         allTags={allTags}

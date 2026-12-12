@@ -9,7 +9,7 @@ export function ForgotPasswordForm() {
   const [state, onSubmit, pending] = useFormAction(requestPasswordReset, undefined);
   return (
     <div className="w-full max-w-sm">
-      <h1 className="font-serif text-5xl tracking-tight">Forgot your password?</h1>
+      <h1 className="font-display text-6xl">Forgot your password?</h1>
       <p className="mt-2 text-muted">Enter your email and we&apos;ll send you a link to choose a new one.</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         <Field label="Email">
@@ -35,7 +35,7 @@ export function NewPasswordForm({ email }: { email: string }) {
   const [state, onSubmit, pending] = useFormAction(updatePassword, undefined);
   return (
     <div className="w-full max-w-sm">
-      <h1 className="font-serif text-5xl tracking-tight">Choose a new password</h1>
+      <h1 className="font-display text-6xl">Choose a new password</h1>
       <p className="mt-2 text-muted">For {email}.</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-4">
         {/* Lets password managers file the new password under the right account. */}

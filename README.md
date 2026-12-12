@@ -1,11 +1,11 @@
 # Stilizati
 
-**A dark, quiet archive for creative work.** Every user gets a private **vault** for
+**A raw, industrial archive for creative work, styled like an underground car park.** Every user gets a private **vault** for
 images, sketches, notes and links, sorted into **collections** and **tags**,
 searchable and filterable. Flip anything to **public** and it appears on your
 profile at `/username`. Everything else stays yours.
 
-![The vault: a masonry grid of work with search and filters](docs/screenshots/04-vault-grid.jpg)
+![The vault: numbered parking bays of work with search and filters](docs/screenshots/04-vault-grid.jpg)
 
 - [What it does](#what-it-does)
 - [How it works](#how-it-works)
@@ -36,9 +36,9 @@ profile at `/username`. Everything else stays yours.
 - Optional details on every piece: title, date, medium/tools, process notes and
   tags (with suggestions from tags you've used).
 
-| Bulk upload | Sketch pad |
+| Add page | Sketch pad |
 | --- | --- |
-| ![Ten images ready to add](docs/screenshots/02-bulk-upload.jpg) | ![Drawing in the app](docs/screenshots/10-sketch.jpg) |
+| ![The add page: drop up to 30 images at once](docs/screenshots/02-bulk-upload.jpg) | ![Drawing in the app](docs/screenshots/10-sketch.jpg) |
 
 ### Organise and browse
 
@@ -51,7 +51,7 @@ profile at `/username`. Everything else stays yours.
 
 | Lightbox | Collections |
 | --- | --- |
-| ![Lightbox](docs/screenshots/05-lightbox.jpg) | ![Collections with covers](docs/screenshots/08-collections.jpg) |
+| ![Lightbox](docs/screenshots/05-lightbox.jpg) | ![Collections as lettered zones with covers](docs/screenshots/08-collections.jpg) |
 
 ### Edit quickly
 
@@ -172,7 +172,7 @@ and is shown through "View original".
 | **Supabase Postgres** | Profiles, entries, collections, tags, privacy rules | Row-level security makes the database refuse private data |
 | **Supabase Storage** | Image files in a private bucket | Same privacy rules; signed, short-lived URLs |
 | **sharp** | Thumbnail, display copy and blur for every image | Fast; works on Supabase's free plan (no image transforms) |
-| **Tailwind CSS 4** | Design system in `src/app/globals.css` | Dark gothic editorial: near-black walls, bone text, one oxblood accent, Cormorant Garamond headings, a blackletter wordmark (UnifrakturMaguntia), Inter Tight for reading |
+| **Tailwind CSS 4** | Design system in `src/app/globals.css` | Underground car park: asphalt and concrete greys with a concrete grain, safety-yellow highlights and hazard tape, Big Shoulders Stencil headings and wordmark, JetBrains Mono for everything else. Navigation is level signs (P1 Vault, P2 Collections…), grid tiles are numbered parking bays with concrete pillars between the columns, and collections are lettered zones |
 | **heic-to** | iPhone HEIC → JPEG in the browser | Loaded only when a HEIC file is picked |
 
 Laravel + React was the alternative. It would have meant building auth, file

@@ -56,7 +56,7 @@ export default async function VaultCollectionPage({
           ← Collections
         </Link>
         <div className="mt-2 mb-5 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-serif text-5xl tracking-tight">{collection.title}</h1>
+          <h1 className="font-display text-6xl">{collection.title}</h1>
           {!arranging && (
             <div className="flex shrink-0 gap-2">
               {views.length > 1 && (
@@ -86,7 +86,7 @@ export default async function VaultCollectionPage({
                     return (
                       <div key={e.id} className="group/item relative">
                         <EntryCard entry={e} href={`/vault/entries/${e.id}`} showVisibility />
-                        {isCover && <span className="eyebrow absolute top-2 left-2 bg-accent px-1.5 py-0.5 text-[10px] text-ink">Cover</span>}
+                        {isCover && <span className="eyebrow absolute top-2 left-2 bg-accent px-1.5 py-0.5 text-[10px] text-on-accent">Cover</span>}
                         <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-focus-within/item:opacity-100 group-hover/item:opacity-100">
                           <form action={setCollectionCover.bind(null, id, isCover ? null : e.id)}>
                             <button className="eyebrow bg-paper/90 px-1.5 py-0.5 text-[10px] hover:text-ink">
